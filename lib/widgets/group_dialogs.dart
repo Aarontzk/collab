@@ -87,6 +87,27 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
   late final _course = TextEditingController(text: widget.initial?.courseName);
   bool _loading = false;
 
+  /// Pilihan mata kuliah di dropdown (Figma Farel F4a).
+  static const _courses = [
+    'Teknologi Berkembang',
+    'Pemrograman Perangkat Bergerak',
+    'Interaksi Manusia dan Komputer',
+    'Manajemen Proyek Sistem Informasi',
+  ];
+
+  /// Nilai khusus untuk opsi "Tambah mata kuliah lain".
+  static const _other = '__lain__';
+
+  /// Pilihan dropdown saat ini. Kalau mata kuliah lama tidak ada di daftar,
+  /// langsung masuk mode "lain" supaya teksnya tetap bisa diedit.
+  late String? _choice = _initialChoice();
+
+  String? _initialChoice() {
+    final course = widget.initial?.courseName;
+    if (course == null || course.isEmpty) return null;
+    return _courses.contains(course) ? course : _other;
+  }
+
   bool get _editing => widget.initial != null;
 
   @override
@@ -162,16 +183,59 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                   LabeledField(
                     label: 'Mata kuliah',
                     optional: true,
-                    child: TextFormField(
+                    child: DropdownButtonFormField<String>(
+                      initialValue: _choice,
+                      isExpanded: true,
+                      hint: const Text('Pilih mata kuliah'),
+                      // Teks di kolom saat tertutup (tanpa ikon centang).
+                      selectedItemBuilder: (_) => [
+                        for (final c in _courses) Text(c),
+                        const Text('Mata kuliah lain'),
+                      ],
+                      items: [
+                        for (final c in _courses)
+                          DropdownMenuItem(
+                            value: c,
+                            child: Row(
+                              children: [
+                                Expanded(child: Text(c)),
+                                if (c == _choice)
+                                  const Icon(Icons.check, size: 20),
+                              ],
+                            ),
+                          ),
+                        const DropdownMenuItem(
+                          value: _other,
+                          child: Row(
+                            children: [
+                              Icon(Icons.add, size: 20),
+                              SizedBox(width: 12),
+                              Text('Tambah mata kuliah lain'),
+                            ],
+                          ),
+                        ),
+                      ],
+                      onChanged: (v) => setState(() {
+                        _choice = v;
+                        // Mata kuliah dari daftar langsung dipakai;
+                        // "lain" mengosongkan isian supaya bisa diketik.
+                        _course.text = v == _other ? '' : (v ?? '');
+                      }),
+                    ),
+                  ),
+                  if (_choice == _other) ...[
+                    const SizedBox(height: 12),
+                    TextFormField(
                       controller: _course,
+                      autofocus: true,
                       textCapitalization: TextCapitalization.words,
                       decoration: const InputDecoration(
-                        hintText: 'Contoh: Teknologi Berkembang',
+                        hintText: 'Tulis nama mata kuliah',
                       ),
                       validator: (v) => Validators.optionalText(v, max: 100),
                       onFieldSubmitted: (_) => _submit(),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
