@@ -39,10 +39,14 @@ class ContributionService {
     final scoresFuture = fetchScores(groupId);
     final tasksFuture = _tasks.watchTasks(groupId).first;
     final meetingsFuture = _meetings.fetchMeetings(groupId);
+    final meetings = await meetingsFuture;
+    // Sama seperti daftar kelompok: rapat yang belum mulai belum dihitung.
+    final now = DateTime.now();
+    final startedMeetings = meetings.where((m) => !m.startsAt.isAfter(now));
     return ContributionData(
       scores: await scoresFuture,
       tasks: await tasksFuture,
-      totalMeetings: (await meetingsFuture).length,
+      totalMeetings: startedMeetings.length,
     );
   }
 }

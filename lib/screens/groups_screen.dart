@@ -7,6 +7,7 @@ import 'package:collab/screens/settings_screen.dart';
 import 'package:collab/models/group.dart';
 import 'package:collab/models/profile.dart';
 import 'package:collab/screens/profile_screen.dart';
+import 'package:collab/screens/daftar_kelompok_kontribusi.dart';
 import 'package:collab/services/profile_service.dart';
 import 'package:collab/widgets/member_avatar.dart';
 import 'package:collab/models/home_summary.dart';
@@ -89,6 +90,18 @@ class _GroupsScreenState extends State<GroupsScreen> {
       appBar: AppBar(
         title: const Text('Kelompokku'),
         actions: [
+          IconButton(
+            tooltip: 'Kontribusi',
+            icon: const Icon(Icons.leaderboard_outlined),
+            onPressed: () async {
+              await Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const DaftarKelompokKontribusiScreen(),
+                ),
+              );
+              _reload();
+            },
+          ),
           IconButton(
             tooltip: 'Notifikasi',
             icon: const Icon(Icons.notifications_outlined),

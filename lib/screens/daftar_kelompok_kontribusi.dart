@@ -13,7 +13,6 @@ import 'package:collab/services/supabase_service.dart';
 import 'package:collab/utils/theme.dart';
 import 'package:collab/widgets/collab_ui.dart';
 import 'package:collab/widgets/common_widgets.dart';
-import 'package:collab/widgets/contribution_nav_bar.dart';
 import 'package:collab/widgets/home_cards.dart';
 import 'package:collab/widgets/member_avatar.dart';
 
@@ -33,14 +32,10 @@ class DaftarKelompokKontribusiScreen extends StatefulWidget {
   const DaftarKelompokKontribusiScreen({
     super.key,
     this.onOpenGroup,
-    this.onTabSelected,
   });
 
   /// Kalau diisi, kartu kelompok membuka halaman ini, bukan bottom sheet.
   final ValueChanged<Group>? onOpenGroup;
-
-  /// Kalau diisi, navigasi bawah meneruskan indeks tab ke pemanggil.
-  final ValueChanged<int>? onTabSelected;
 
   @override
   State<DaftarKelompokKontribusiScreen> createState() =>
@@ -132,7 +127,7 @@ class _DaftarKelompokKontribusiScreenState
 
     return KelompokKontribusi(
       group: group,
-      memberCount: group.studentCount,
+      memberCount: scores.isNotEmpty ? scores.length : group.studentCount,
       taskProgress: tasks.isEmpty ? 0 : done / tasks.length,
       myContribution: mine?.contributionPct ?? 0,
       averageContribution: average,
@@ -196,9 +191,6 @@ class _DaftarKelompokKontribusiScreenState
           ),
         ),
       ),
-      bottomNavigationBar: ContributionNavBar(
-        onSelected: widget.onTabSelected,
-      ),
     );
   }
 }
@@ -249,7 +241,7 @@ class KelompokKontribusi {
 
   String get statusLabel {
     if (needsAttention) return 'Perlu perhatian';
-    if (hasScore) return 'Seimbang';
+    if (scores.isNotEmpty) return 'Seimbang';
     return 'Belum ada skor';
   }
 }
@@ -324,13 +316,30 @@ class _DaftarKelompokKontribusiViewState
         children: [
           Row(
             children: [
+              if (Navigator.of(context).canPop()) ...[
+                IconButton(
+                  tooltip: 'Kembali',
+                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(
+                    minWidth: 36,
+                    minHeight: 36,
+                  ),
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  icon: Icon(
+                    Icons.arrow_back_rounded,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                ),
+                const SizedBox(width: 4),
+              ],
               Expanded(
                 child: Text(
                   'Kelompokku',
                   style: HomeText.headline.copyWith(
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
-                    color: ItsColors.blue,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                 ),
               ),
@@ -338,9 +347,9 @@ class _DaftarKelompokKontribusiViewState
                 IconButton(
                   tooltip: 'Keluar akun',
                   onPressed: widget.onLogout,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.logout_rounded,
-                    color: ItsColors.ink,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
             ],
@@ -349,7 +358,9 @@ class _DaftarKelompokKontribusiViewState
           _HeroCard(
             name: widget.profile.fullName,
             average: _average,
-            groupCount: widget.groups.length,
+            attentionCount: widget.groups
+                .where((item) => item.needsAttention)
+                .length,
           ),
           const SizedBox(height: 24),
           Row(
@@ -390,12 +401,12 @@ class _HeroCard extends StatelessWidget {
   const _HeroCard({
     required this.name,
     required this.average,
-    required this.groupCount,
+    required this.attentionCount,
   });
 
   final String name;
   final double average;
-  final int groupCount;
+  final int attentionCount;
 
   static String _firstName(String value) {
     final trimmed = value.trim();
@@ -405,14 +416,18 @@ class _HeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(28),
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF1E3A78), Color(0xFF2E64C4)],
+          colors: [
+            scheme.primary,
+            Color.lerp(scheme.primary, scheme.secondary, 0.85)!,
+          ],
         ),
       ),
       child: Column(
@@ -457,8 +472,8 @@ class _HeroCard extends StatelessWidget {
               ),
               Expanded(
                 child: _HeroStat(
-                  value: '$groupCount',
-                  label: 'kelompok aktif',
+                  value: '$attentionCount kelompok',
+                  label: 'perlu perhatian',
                 ),
               ),
             ],
@@ -513,8 +528,9 @@ class _GroupContributionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final attention = item.needsAttention;
-    final accent = attention ? CColors.error : ItsColors.blue;
+    final accent = attention ? scheme.error : scheme.primary;
     return ElevatedPanel(
       padding: const EdgeInsets.all(16),
       onTap: onTap,
@@ -630,20 +646,21 @@ class _StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final (fg, bg, border, icon) = switch (item) {
       _ when item.needsAttention => (
-        CColors.error,
-        CColors.errorContainer,
+        scheme.onErrorContainer,
+        scheme.errorContainer,
         Colors.transparent,
         Icons.warning_amber_rounded,
       ),
-      _ when item.hasScore => (
+      _ when item.scores.isNotEmpty => (
         CColors.success,
-        Colors.white,
-        CColors.success,
+        CColors.successContainer,
+        Colors.transparent,
         null,
       ),
-      _ => (ItsColors.inkMuted, Colors.white, CColors.outline, null),
+      _ => (scheme.onSurfaceVariant, Colors.white, scheme.outline, null),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

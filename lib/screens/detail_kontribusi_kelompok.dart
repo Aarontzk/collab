@@ -13,6 +13,7 @@ import 'package:collab/widgets/collab_ui.dart';
 import 'package:collab/widgets/contribution_chart.dart';
 import 'package:collab/widgets/contribution_nav_bar.dart';
 import 'package:collab/widgets/home_cards.dart';
+import 'package:collab/widgets/member_avatar.dart';
 
 /// Halaman Kontribusi satu kelompok: porsi adil, grafik skor, dan komposisi.
 class DetailKontribusiKelompokScreen extends StatefulWidget {
@@ -50,10 +51,18 @@ class _DetailKontribusiKelompokScreenState
 
   ContributionTotals get _totals => ContributionTotals.of(widget.scores);
 
+  /// Jumlah anggota diambil dari hasil RPC kontribusi supaya sama di semua
+  /// jalur masuk (daftar kelompok maupun tab Kontribusi di dalam kelompok).
+  /// `group.studentCount` bisa 0 kalau objek grup belum membawa daftar anggota.
+  int get _memberCount {
+    final count = _totals.memberCount;
+    return count > 0 ? count : widget.group.studentCount;
+  }
+
   double get _fairShare {
     final fair = _totals.fairShare;
     if (fair > 0) return fair;
-    final count = widget.group.studentCount;
+    final count = _memberCount;
     return count == 0 ? 0 : 100 / count;
   }
 
@@ -83,7 +92,7 @@ class _DetailKontribusiKelompokScreenState
     context,
     scrollable: true,
     builder: (_) => _FormulaSheet(
-      memberCount: widget.group.studentCount,
+      memberCount: _memberCount,
       fairShare: _fairShare,
     ),
   );
@@ -96,7 +105,6 @@ class _DetailKontribusiKelompokScreenState
           scores: widget.scores,
           score: score,
           tasks: widget.tasks,
-          onTabSelected: widget.onTabSelected,
         ),
       ),
     );
@@ -162,7 +170,7 @@ class _DetailKontribusiKelompokScreenState
           _FairShareCard(
             fairShare: _fairShare,
             warning: warningOf(_fairShare),
-            memberCount: widget.group.studentCount,
+            memberCount: _memberCount,
             attentionCount: _attentionCount,
           ),
           const SizedBox(height: 12),
@@ -196,12 +204,14 @@ class _DetailKontribusiKelompokScreenState
           else
             _CompositionTab(
               scores: widget.scores,
-              memberCount: widget.group.studentCount,
+              memberCount: _memberCount,
               fairShare: _fairShare,
             ),
         ],
       ),
-      bottomNavigationBar: ContributionNavBar(onSelected: widget.onTabSelected),
+      bottomNavigationBar: widget.onTabSelected == null
+          ? null
+          : ContributionNavBar(onSelected: widget.onTabSelected),
     );
   }
 
@@ -218,6 +228,14 @@ class _DetailKontribusiKelompokScreenState
       _ChartCard(
         scores: widget.scores,
         totals: _totals,
+        onTapMember: _openMember,
+      ),
+      const SizedBox(height: 16),
+      _MemberListCard(
+        group: widget.group,
+        scores: widget.scores,
+        totals: _totals,
+        totalMeetings: widget.totalMeetings,
         onTapMember: _openMember,
       ),
     ];
@@ -500,6 +518,190 @@ class _LegendDot extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _MemberListCard extends StatelessWidget {
+  const _MemberListCard({
+    required this.group,
+    required this.scores,
+    required this.totals,
+    required this.totalMeetings,
+    required this.onTapMember,
+  });
+
+  final Group group;
+  final List<ContributionScore> scores;
+  final ContributionTotals totals;
+  final int totalMeetings;
+  final ValueChanged<ContributionScore> onTapMember;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: ItsColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Rincian per anggota', style: HomeText.section),
+          const SizedBox(height: 4),
+          for (final score in scores)
+            _MemberSummaryRow(
+              score: score,
+              avatarUrl: group.members.byId(score.userId)?.avatarUrl,
+              fairShare: totals.fairShare,
+              totalMeetings: totalMeetings,
+              onTap: () => onTapMember(score),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MemberSummaryRow extends StatelessWidget {
+  const _MemberSummaryRow({
+    required this.score,
+    required this.avatarUrl,
+    required this.fairShare,
+    required this.totalMeetings,
+    required this.onTap,
+  });
+
+  final ContributionScore score;
+  final String? avatarUrl;
+  final double fairShare;
+  final int totalMeetings;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = scoreLabel(score.contributionPct, fairShare);
+    final accent = score.needsAttention ? CColors.error : ItsColors.ink;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            MemberAvatar(
+              name: score.fullName,
+              avatarUrl: avatarUrl,
+              radius: 24,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          score.fullName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: AppFonts.text,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: ItsColors.ink,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        percentText(score.contributionPct),
+                        style: TextStyle(
+                          fontFamily: AppFonts.text,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          height: 1.1,
+                          color: accent,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      fontFamily: AppFonts.text,
+                      fontSize: 12.5,
+                      color: ItsColors.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      _MetricColumn(
+                        label: 'Tugas',
+                        value: '${decimalText(score.taskPoints, 1)} poin',
+                      ),
+                      _MetricColumn(
+                        label: 'Hadir',
+                        value: totalMeetings > 0
+                            ? '${score.meetingsAttended}/$totalMeetings'
+                            : '${score.meetingsAttended}',
+                      ),
+                      _MetricColumn(
+                        label: 'Review',
+                        value: decimalText(score.peerAvg, 1),
+                      ),
+                      _MetricColumn(
+                        label: 'Validasi',
+                        value: '${score.validationsGiven}',
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MetricColumn extends StatelessWidget {
+  const _MetricColumn({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: HomeText.meta.copyWith(fontSize: 10.5),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontFamily: AppFonts.text,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: ItsColors.ink,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

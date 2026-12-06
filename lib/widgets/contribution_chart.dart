@@ -51,7 +51,7 @@ class ContributionBarChart extends StatelessWidget {
     if (scores.isEmpty) return const SizedBox.shrink();
     final maxScale = scaleMax ?? chartMaxFor(scores, totals.fairShare);
     const gap = 8.0;
-    final nameWidth = showNames ? (compact ? 46.0 : 52.0) : 0.0;
+    final nameWidth = showNames ? (compact ? 54.0 : 68.0) : 0.0;
     final valueWidth = showValues ? (compact ? 38.0 : 46.0) : 0.0;
     final barLeft = nameWidth + (showNames ? gap : 0);
     final barRight = valueWidth + (showValues ? gap : 0);
@@ -77,11 +77,14 @@ class ContributionBarChart extends StatelessWidget {
                   clipBehavior: Clip.none,
                   children: [
                     Positioned(
-                      left: (barLeft + fairX - 42).clamp(
+                      left: (barLeft + fairX - 50).clamp(
                         0.0,
-                        (constraints.maxWidth - 84).clamp(0.0, double.infinity),
+                        (constraints.maxWidth - 100).clamp(
+                          0.0,
+                          double.infinity,
+                        ),
                       ),
-                      width: 84,
+                      width: 100,
                       bottom: 0,
                       child: Text(
                         'Porsi adil ${percentText(totals.fairShare)}',
@@ -188,11 +191,14 @@ class ContributionBarChart extends StatelessWidget {
                       ),
                     ),
                     Positioned(
-                      left: (barLeft + fairX - 36).clamp(
+                      left: (barLeft + fairX - 50).clamp(
                         0.0,
-                        (constraints.maxWidth - 72).clamp(0.0, double.infinity),
+                        (constraints.maxWidth - 100).clamp(
+                          0.0,
+                          double.infinity,
+                        ),
                       ),
-                      width: 72,
+                      width: 100,
                       bottom: 0,
                       child: Text(
                         'Porsi adil ${percentText(totals.fairShare)}',

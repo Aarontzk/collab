@@ -134,7 +134,8 @@ String firstNameOf(String value) {
   if (trimmed.isEmpty) return '?';
   final parts = trimmed.split(RegExp(r'\s+'));
   for (final part in parts) {
-    if (part.length > 1) return part;
+    final letters = part.replaceAll(RegExp(r'[^A-Za-z0-9]'), '');
+    if (letters.length > 1) return letters;
   }
   return parts.first;
 }

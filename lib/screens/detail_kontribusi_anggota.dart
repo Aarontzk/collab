@@ -7,7 +7,6 @@ import 'package:collab/utils/contribution_math.dart';
 import 'package:collab/utils/theme.dart';
 import 'package:collab/widgets/collab_ui.dart';
 import 'package:collab/widgets/contribution_chart.dart';
-import 'package:collab/widgets/contribution_nav_bar.dart';
 import 'package:collab/widgets/home_cards.dart';
 import 'package:collab/widgets/member_avatar.dart';
 
@@ -20,7 +19,6 @@ class DetailKontribusiAnggotaScreen extends StatelessWidget {
     required this.scores,
     required this.score,
     this.tasks = const [],
-    this.onTabSelected,
   });
 
   final Group group;
@@ -29,7 +27,6 @@ class DetailKontribusiAnggotaScreen extends StatelessWidget {
   final List<ContributionScore> scores;
   final ContributionScore score;
   final List<Task> tasks;
-  final ValueChanged<int>? onTabSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -100,7 +97,6 @@ class DetailKontribusiAnggotaScreen extends StatelessWidget {
           _TasksCard(score: score, tasks: taskRows),
         ],
       ),
-      bottomNavigationBar: ContributionNavBar(onSelected: onTabSelected),
     );
   }
 }

@@ -17,7 +17,7 @@ import 'package:collab/widgets/common_widgets.dart';
 import 'package:collab/widgets/contribution_chart.dart';
 import 'package:collab/widgets/home_cards.dart';
 
-/// Pratinjau laporan kontribusi sebelum dibagikan atau disimpan sebagai PDF.
+/// Pratinjau laporan kontribusi sebelum disimpan sebagai PDF.
 class PratinjauLaporanKontribusiScreen extends StatefulWidget {
   const PratinjauLaporanKontribusiScreen({
     super.key,
@@ -82,19 +82,15 @@ class _PratinjauLaporanKontribusiScreenState
     return 'laporan-kontribusi-${slug.isEmpty ? 'kelompok' : slug}.pdf';
   }
 
-  Future<void> _export({required bool share}) async {
+  Future<void> _export() async {
     setState(() => _busy = true);
     try {
       final document = await _buildDocument();
       final bytes = await document.save();
-      if (share) {
-        await Printing.sharePdf(bytes: bytes, filename: _fileName);
-      } else {
-        await Printing.layoutPdf(
-          onLayout: (_) async => bytes,
-          name: _fileName,
-        );
-      }
+      await Printing.layoutPdf(
+        onLayout: (_) async => bytes,
+        name: _fileName,
+      );
     } catch (error) {
       if (mounted) showError(context, error);
     } finally {
@@ -207,7 +203,7 @@ class _PratinjauLaporanKontribusiScreenState
           ),
           pw.SizedBox(height: 2),
           pw.Padding(
-            padding: const pw.EdgeInsets.only(left: 45, right: 36),
+            padding: const pw.EdgeInsets.only(left: 55, right: 36),
             child: pw.Text(
               'Porsi adil ${percentText(totals.fairShare)}',
               textAlign: pw.TextAlign.center,
@@ -221,7 +217,7 @@ class _PratinjauLaporanKontribusiScreenState
           for (final score in widget.scores)
             _pdfBar(score, totals, maxScale),
           pw.Padding(
-            padding: const pw.EdgeInsets.only(left: 45, right: 36),
+            padding: const pw.EdgeInsets.only(left: 55, right: 36),
             child: pw.Row(
               mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
               children: [
@@ -372,7 +368,7 @@ class _PratinjauLaporanKontribusiScreenState
         crossAxisAlignment: pw.CrossAxisAlignment.center,
         children: [
           pw.SizedBox(
-            width: 45,
+            width: 55,
             child: pw.Text(
               firstNameOf(score.fullName),
               style: const pw.TextStyle(fontSize: 7),
@@ -476,8 +472,7 @@ class _PratinjauLaporanKontribusiScreenState
       ),
       bottomNavigationBar: _ActionBar(
         busy: _busy,
-        onShare: () => _export(share: true),
-        onSave: () => _export(share: false),
+        onSave: _export,
       ),
     );
   }
@@ -792,12 +787,10 @@ class _Cell extends StatelessWidget {
 class _ActionBar extends StatelessWidget {
   const _ActionBar({
     required this.busy,
-    required this.onShare,
     required this.onSave,
   });
 
   final bool busy;
-  final VoidCallback onShare;
   final VoidCallback onSave;
 
   @override
@@ -807,53 +800,29 @@ class _ActionBar extends StatelessWidget {
       child: Container(
         color: Colors.white,
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-        child: Row(
-          children: [
-            Expanded(
-              child: SizedBox(
-                height: 48,
-                child: OutlinedButton(
-                  onPressed: busy ? null : onShare,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: ItsColors.ink,
-                    side: const BorderSide(color: Color(0xFFC4C6D0)),
-                    textStyle: const TextStyle(
-                      fontFamily: AppFonts.text,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
+        child: SizedBox(
+          height: 48,
+          width: double.infinity,
+          child: FilledButton.icon(
+            onPressed: busy ? null : onSave,
+            icon: busy
+                ? const SizedBox.square(
+                    dimension: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
                     ),
-                  ),
-                  child: const Text('Bagikan'),
-                ),
+                  )
+                : const Icon(Icons.download_outlined, size: 18),
+            label: const Text('Simpan PDF'),
+            style: FilledButton.styleFrom(
+              textStyle: const TextStyle(
+                fontFamily: AppFonts.text,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: SizedBox(
-                height: 48,
-                child: FilledButton.icon(
-                  onPressed: busy ? null : onSave,
-                  icon: busy
-                      ? const SizedBox.square(
-                          dimension: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Icon(Icons.download_outlined, size: 18),
-                  label: const Text('Simpan PDF'),
-                  style: FilledButton.styleFrom(
-                    textStyle: const TextStyle(
-                      fontFamily: AppFonts.text,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
