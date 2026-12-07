@@ -10,10 +10,9 @@ import 'package:collab/services/group_service.dart';
 import 'package:collab/services/home_service.dart';
 import 'package:collab/services/profile_service.dart';
 import 'package:collab/services/supabase_service.dart';
-import 'package:collab/utils/theme.dart';
+import 'package:collab/utils/theme_context.dart';
 import 'package:collab/widgets/collab_ui.dart';
 import 'package:collab/widgets/common_widgets.dart';
-import 'package:collab/widgets/home_cards.dart';
 import 'package:collab/widgets/member_avatar.dart';
 
 /// Daftar kelompok untuk memantau porsi kontribusi tiap anggota.
@@ -175,8 +174,9 @@ class _DaftarKelompokKontribusiScreenState
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: cs.surface,
       body: SafeArea(
         bottom: false,
         child: AsyncView<_Data>(
@@ -308,6 +308,9 @@ class _DaftarKelompokKontribusiViewState
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final t = context.text;
+    final tt = context.textTheme;
     final visible = _visible;
     return RefreshIndicator(
       onRefresh: widget.onRefresh,
@@ -328,7 +331,7 @@ class _DaftarKelompokKontribusiViewState
                   onPressed: () => Navigator.of(context).maybePop(),
                   icon: Icon(
                     Icons.arrow_back_rounded,
-                    color: Theme.of(context).colorScheme.onSurface,
+                    color: cs.onSurface,
                   ),
                 ),
                 const SizedBox(width: 4),
@@ -336,10 +339,9 @@ class _DaftarKelompokKontribusiViewState
               Expanded(
                 child: Text(
                   'Kelompokku',
-                  style: HomeText.headline.copyWith(
-                    fontSize: 22,
+                  style: tt.titleLarge?.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: Theme.of(context).colorScheme.primary,
+                    color: cs.primary,
                   ),
                 ),
               ),
@@ -349,7 +351,7 @@ class _DaftarKelompokKontribusiViewState
                   onPressed: widget.onLogout,
                   icon: Icon(
                     Icons.logout_rounded,
-                    color: Theme.of(context).colorScheme.onSurface,
+                    color: cs.onSurface,
                   ),
                 ),
             ],
@@ -366,7 +368,7 @@ class _DaftarKelompokKontribusiViewState
           Row(
             children: [
               Expanded(
-                child: Text('Kelompokmu', style: HomeText.section),
+                child: Text('Kelompokmu', style: t.section),
               ),
               _RoleFilter(
                 value: _role,
@@ -416,7 +418,8 @@ class _HeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final cs = context.colors;
+    final tt = context.textTheme;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -425,8 +428,8 @@ class _HeroCard extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            scheme.primary,
-            Color.lerp(scheme.primary, scheme.secondary, 0.85)!,
+            cs.primary,
+            Color.lerp(cs.primary, cs.secondary, 0.85)!,
           ],
         ),
       ),
@@ -435,23 +438,17 @@ class _HeroCard extends StatelessWidget {
         children: [
           Text(
             'Halo, ${_firstName(name)}',
-            style: const TextStyle(
-              fontFamily: AppFonts.text,
-              fontSize: 22,
+            style: tt.titleLarge?.copyWith(
               fontWeight: FontWeight.w800,
-              color: Colors.white,
-              height: 1.15,
+              color: cs.onPrimary,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             'Pilih kelompok untuk memantau porsi kontribusi & '
             'transparansi penilaian tim.',
-            style: TextStyle(
-              fontFamily: AppFonts.body,
-              fontSize: 13,
-              height: 1.45,
-              color: Colors.white.withValues(alpha: 0.82),
+            style: tt.bodyMedium?.copyWith(
+              color: cs.onPrimary.withValues(alpha: 0.82),
             ),
           ),
           const SizedBox(height: 18),
@@ -468,7 +465,7 @@ class _HeroCard extends StatelessWidget {
                 width: 1,
                 height: 38,
                 margin: const EdgeInsets.symmetric(horizontal: 16),
-                color: Colors.white.withValues(alpha: 0.24),
+                color: cs.onPrimary.withValues(alpha: 0.24),
               ),
               Expanded(
                 child: _HeroStat(
@@ -492,27 +489,24 @@ class _HeroStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           value,
-          style: const TextStyle(
-            fontFamily: AppFonts.text,
-            fontSize: 26,
+          style: tt.headlineSmall?.copyWith(
             fontWeight: FontWeight.w800,
-            color: Colors.white,
-            height: 1.1,
-            fontFeatures: [FontFeature.tabularFigures()],
+            color: cs.onPrimary,
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
         const SizedBox(height: 2),
         Text(
           label,
-          style: TextStyle(
-            fontFamily: AppFonts.body,
-            fontSize: 12,
-            color: Colors.white.withValues(alpha: 0.82),
+          style: tt.bodySmall?.copyWith(
+            color: cs.onPrimary.withValues(alpha: 0.82),
           ),
         ),
       ],
@@ -528,9 +522,11 @@ class _GroupContributionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final cs = context.colors;
+    final t = context.text;
+    final tt = context.textTheme;
     final attention = item.needsAttention;
-    final accent = attention ? scheme.error : scheme.primary;
+    final accent = attention ? cs.error : cs.primary;
     return ElevatedPanel(
       padding: const EdgeInsets.all(16),
       onTap: onTap,
@@ -549,14 +545,16 @@ class _GroupContributionCard extends StatelessWidget {
                       item.group.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: HomeText.cardTitle,
+                      style: t.cardTitle,
                     ),
                     const SizedBox(height: 2),
                     Text(
                       item.group.displayCourse,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: HomeText.supporting,
+                      style: tt.bodyMedium?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -569,11 +567,14 @@ class _GroupContributionCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(item.metricLabel, style: HomeText.supporting),
+                child: Text(
+                  item.metricLabel,
+                  style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                ),
               ),
               Text(
                 formatPercent(item.metricPercent),
-                style: HomeText.cardTitle.copyWith(color: accent),
+                style: t.cardTitle.copyWith(color: accent),
               ),
             ],
           ),
@@ -584,7 +585,7 @@ class _GroupContributionCard extends StatelessWidget {
               value: item.metricFraction,
               minHeight: 6,
               color: accent,
-              backgroundColor: ItsColors.border,
+              backgroundColor: cs.surfaceContainerHigh,
             ),
           ),
           const SizedBox(height: 14),
@@ -592,7 +593,10 @@ class _GroupContributionCard extends StatelessWidget {
             children: [
               _AvatarStack(members: item.group.members),
               const SizedBox(width: 8),
-              Text('${item.memberCount} anggota', style: HomeText.meta),
+              Text(
+                '${item.memberCount} anggota',
+                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+              ),
               const Spacer(),
               _StatusPill(item: item),
             ],
@@ -610,6 +614,7 @@ class _AvatarStack extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
     final shown = members.take(3).toList();
     if (shown.isEmpty) return const SizedBox.shrink();
     return SizedBox(
@@ -622,8 +627,8 @@ class _AvatarStack extends StatelessWidget {
               left: i * 20,
               child: Container(
                 padding: const EdgeInsets.all(2),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
+                decoration: BoxDecoration(
+                  color: cs.surface,
                   shape: BoxShape.circle,
                 ),
                 child: MemberAvatar(
@@ -646,11 +651,12 @@ class _StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final cs = context.colors;
+    final tt = context.textTheme;
     final (fg, bg, border, icon) = switch (item) {
       _ when item.needsAttention => (
-        scheme.onErrorContainer,
-        scheme.errorContainer,
+        cs.onErrorContainer,
+        cs.errorContainer,
         Colors.transparent,
         Icons.warning_amber_rounded,
       ),
@@ -660,7 +666,7 @@ class _StatusPill extends StatelessWidget {
         Colors.transparent,
         null,
       ),
-      _ => (scheme.onSurfaceVariant, Colors.white, scheme.outline, null),
+      _ => (cs.onSurfaceVariant, cs.surface, cs.outline, null),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -678,7 +684,7 @@ class _StatusPill extends StatelessWidget {
           ],
           Text(
             item.statusLabel,
-            style: HomeText.label.copyWith(
+            style: tt.labelMedium?.copyWith(
               color: fg,
               fontWeight: FontWeight.w700,
             ),
@@ -697,11 +703,13 @@ class _RoleFilter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     final label = value?.label ?? 'Semua peran';
     return PopupMenuButton<String>(
       tooltip: 'Filter peran',
       position: PopupMenuPosition.under,
-      color: Colors.white,
+      color: cs.surface,
       onSelected: (key) => onSelected(
         key == 'all' ? null : MemberRole.values.byName(key),
       ),
@@ -713,25 +721,25 @@ class _RoleFilter extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: cs.surface,
           borderRadius: BorderRadius.circular(100),
-          border: Border.all(color: CColors.outline),
+          border: Border.all(color: cs.outlineVariant),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               label,
-              style: HomeText.label.copyWith(
-                color: ItsColors.ink,
+              style: tt.labelMedium?.copyWith(
+                color: cs.onSurface,
                 fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(width: 2),
-            const Icon(
+            Icon(
               Icons.expand_more,
               size: 18,
-              color: ItsColors.inkMuted,
+              color: cs.onSurfaceVariant,
             ),
           ],
         ),

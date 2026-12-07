@@ -11,11 +11,10 @@ import 'package:collab/models/group.dart';
 import 'package:collab/models/task.dart';
 import 'package:collab/utils/app_assets.dart';
 import 'package:collab/utils/contribution_math.dart';
-import 'package:collab/utils/theme.dart';
+import 'package:collab/utils/theme_context.dart';
 import 'package:collab/widgets/brand_lockup.dart';
 import 'package:collab/widgets/common_widgets.dart';
 import 'package:collab/widgets/contribution_chart.dart';
-import 'package:collab/widgets/home_cards.dart';
 
 /// Pratinjau laporan kontribusi sebelum disimpan sebagai PDF.
 class PratinjauLaporanKontribusiScreen extends StatefulWidget {
@@ -423,17 +422,18 @@ class _PratinjauLaporanKontribusiScreenState
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     return Scaffold(
-      backgroundColor: ItsColors.surfaceLow,
+      backgroundColor: cs.surfaceContainerLow,
       appBar: AppBar(
-        backgroundColor: ItsColors.surfaceLow,
+        backgroundColor: cs.surfaceContainerLow,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         title: const Text('Pratinjau laporan'),
-        titleTextStyle: HomeText.headline.copyWith(
-          fontSize: 20,
+        titleTextStyle: tt.titleLarge?.copyWith(
           fontWeight: FontWeight.w800,
-          color: ItsColors.blue,
+          color: cs.primary,
         ),
       ),
       body: ListView(
@@ -442,7 +442,7 @@ class _PratinjauLaporanKontribusiScreenState
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: cs.surface,
               borderRadius: BorderRadius.circular(6),
               boxShadow: const [
                 BoxShadow(
@@ -465,7 +465,7 @@ class _PratinjauLaporanKontribusiScreenState
           Center(
             child: Text(
               'Halaman 1 dari 1',
-              style: HomeText.meta.copyWith(fontSize: 13),
+              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
             ),
           ),
         ],
@@ -497,6 +497,8 @@ class _ReportPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -506,29 +508,26 @@ class _ReportPage extends StatelessWidget {
             const Spacer(),
             Text(
               'Dicetak ${dateText(DateTime.now())}',
-              style: HomeText.meta.copyWith(fontSize: 9.5),
+              style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
             ),
           ],
         ),
         const SizedBox(height: 14),
-        const Text(
+        Text(
           'Laporan Kontribusi Anggota',
-          style: TextStyle(
-            fontFamily: AppFonts.text,
-            fontSize: 18,
+          style: tt.titleMedium?.copyWith(
             fontWeight: FontWeight.w800,
-            color: ItsColors.ink,
-            height: 1.2,
+            color: cs.onSurface,
           ),
         ),
         const SizedBox(height: 2),
         Text(
           '${group.name}, ${group.displayCourse}',
-          style: HomeText.meta.copyWith(fontSize: 10.5),
+          style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
         ),
         Text(
           'Periode: $periodLabel',
-          style: HomeText.meta.copyWith(fontSize: 9.5),
+          style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
         ),
         const SizedBox(height: 12),
         Row(
@@ -537,8 +536,8 @@ class _ReportPage extends StatelessWidget {
               child: _StatBox(
                 label: 'Porsi adil',
                 value: percentText(totals.fairShare),
-                color: ItsColors.blue,
-                background: const Color(0xFFE9EEF9),
+                color: cs.primary,
+                background: cs.primaryContainer,
               ),
             ),
             const SizedBox(width: 6),
@@ -546,8 +545,8 @@ class _ReportPage extends StatelessWidget {
               child: _StatBox(
                 label: 'Batas peringatan',
                 value: percentText(totals.warning),
-                color: const Color(0xFFB3261E),
-                background: const Color(0xFFFBEAE8),
+                color: cs.error,
+                background: cs.errorContainer,
               ),
             ),
             const SizedBox(width: 6),
@@ -555,20 +554,18 @@ class _ReportPage extends StatelessWidget {
               child: _StatBox(
                 label: 'Perlu perhatian',
                 value: '$attentionCount anggota',
-                color: const Color(0xFFB3261E),
-                background: const Color(0xFFFBEAE8),
+                color: cs.error,
+                background: cs.errorContainer,
               ),
             ),
           ],
         ),
         const SizedBox(height: 14),
-        const Text(
+        Text(
           'Skor per anggota',
-          style: TextStyle(
-            fontFamily: AppFonts.text,
-            fontSize: 11.5,
+          style: tt.labelSmall?.copyWith(
             fontWeight: FontWeight.w700,
-            color: ItsColors.ink,
+            color: cs.onSurface,
           ),
         ),
         const SizedBox(height: 4),
@@ -582,13 +579,11 @@ class _ReportPage extends StatelessWidget {
           compact: true,
         ),
         const SizedBox(height: 14),
-        const Text(
+        Text(
           'Rincian',
-          style: TextStyle(
-            fontFamily: AppFonts.text,
-            fontSize: 11.5,
+          style: tt.labelSmall?.copyWith(
             fontWeight: FontWeight.w700,
-            color: ItsColors.ink,
+            color: cs.onSurface,
           ),
         ),
         const SizedBox(height: 4),
@@ -600,13 +595,13 @@ class _ReportPage extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           'Skor adalah alat bantu. Keputusan nilai akhir tetap di dosen.',
-          style: HomeText.meta.copyWith(fontSize: 8),
+          style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
         ),
         const SizedBox(height: 6),
         Text(
           '1 / 1',
           textAlign: TextAlign.right,
-          style: HomeText.meta.copyWith(fontSize: 8),
+          style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
         ),
       ],
     );
@@ -628,6 +623,8 @@ class _StatBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
@@ -641,19 +638,16 @@ class _StatBox extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: HomeText.meta.copyWith(fontSize: 8),
+            style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
           ),
           const SizedBox(height: 2),
           Text(
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontFamily: AppFonts.text,
-              fontSize: 12.5,
+            style: tt.labelMedium?.copyWith(
               fontWeight: FontWeight.w800,
               color: color,
-              height: 1.1,
             ),
           ),
         ],
@@ -675,14 +669,15 @@ class _ReportTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: const Color(0xFFD7D9E3)),
+        border: Border.all(color: cs.outlineVariant),
       ),
       child: Column(
         children: [
           Container(
-            color: const Color(0xFFF2F3FA),
+            color: cs.surfaceContainerLow,
             child: Row(
               children: const [
                 _Cell('Anggota', flex: 34, bold: true),
@@ -697,8 +692,8 @@ class _ReportTable extends StatelessWidget {
           ),
           for (var i = 0; i < scores.length; i++)
             Container(
-              decoration: const BoxDecoration(
-                border: Border(top: BorderSide(color: Color(0xFFE2E4EC))),
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: cs.surfaceContainerHigh)),
               ),
               child: Row(
                 children: [
@@ -733,9 +728,7 @@ class _ReportTable extends StatelessWidget {
                     ),
                     flex: 20,
                     right: true,
-                    color: scores[i].needsAttention
-                        ? const Color(0xFFB3261E)
-                        : null,
+                    color: scores[i].needsAttention ? cs.error : null,
                   ),
                 ],
               ),
@@ -763,6 +756,8 @@ class _Cell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     return Expanded(
       flex: flex,
       child: Padding(
@@ -772,11 +767,9 @@ class _Cell extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           textAlign: right ? TextAlign.right : TextAlign.left,
-          style: TextStyle(
-            fontFamily: AppFonts.text,
-            fontSize: 7.5,
+          style: tt.labelSmall?.copyWith(
             fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
-            color: color ?? ItsColors.ink,
+            color: color ?? cs.onSurface,
           ),
         ),
       ),
@@ -795,10 +788,12 @@ class _ActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     return SafeArea(
       top: false,
       child: Container(
-        color: Colors.white,
+        color: cs.surface,
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
         child: SizedBox(
           height: 48,
@@ -806,19 +801,17 @@ class _ActionBar extends StatelessWidget {
           child: FilledButton.icon(
             onPressed: busy ? null : onSave,
             icon: busy
-                ? const SizedBox.square(
+                ? SizedBox.square(
                     dimension: 16,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: Colors.white,
+                      color: cs.onPrimary,
                     ),
                   )
                 : const Icon(Icons.download_outlined, size: 18),
             label: const Text('Simpan PDF'),
             style: FilledButton.styleFrom(
-              textStyle: const TextStyle(
-                fontFamily: AppFonts.text,
-                fontSize: 14,
+              textStyle: tt.labelLarge?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
             ),

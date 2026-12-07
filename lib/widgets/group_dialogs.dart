@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'package:collab/models/group.dart';
 import 'package:collab/services/group_service.dart';
-import 'package:collab/utils/theme.dart';
+import 'package:collab/utils/theme_context.dart';
 import 'package:collab/utils/validators.dart';
 import 'package:collab/widgets/collab_ui.dart';
 import 'package:collab/widgets/common_widgets.dart';
@@ -143,6 +143,8 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final t = context.text;
     return Scaffold(
       appBar: AppBar(title: Text(_editing ? 'Edit kelompok' : 'Kelompok baru')),
       body: Form(
@@ -163,7 +165,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                         size: IconBadge.sectionSize,
                       ),
                       const SizedBox(width: 12),
-                      Text('Detail kelompok', style: CText.cardTitle),
+                      Text('Detail kelompok', style: t.cardTitle),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -244,23 +246,23 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: CColors.carousel,
+                  color: cs.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.info_outline,
                       size: IconSizes.note,
-                      color: ItsColors.inkMuted,
+                      color: cs.onSurfaceVariant,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Kamu otomatis menjadi ketua. Kode gabung anggota dan '
                         'kode dosen dibuat setelah kelompok disimpan.',
-                        style: CText.label.copyWith(
+                        style: t.label.copyWith(
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -275,8 +277,8 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
       bottomNavigationBar: SafeArea(
         child: Container(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-          decoration: const BoxDecoration(
-            border: Border(top: BorderSide(color: ItsColors.border)),
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: cs.surfaceContainerHigh)),
           ),
           child: LoadingButton(
             label: _editing ? 'Simpan perubahan' : 'Buat kelompok',
@@ -339,11 +341,13 @@ class _JoinGroupDialogState extends State<JoinGroupDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final t = context.text;
     final code = _code.text.toUpperCase();
     // Kode dosen 8 karakter: kotak bertambah kalau user mengetik lebih dari 6.
     final boxes = code.length > 6 ? 8 : 6;
     return Dialog(
-      backgroundColor: Colors.white,
+      backgroundColor: cs.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -353,11 +357,11 @@ class _JoinGroupDialogState extends State<JoinGroupDialog> {
           children: [
             const IconBadge(Icons.vpn_key_outlined, size: 48, radius: 14),
             const SizedBox(height: 16),
-            Text('Gabung pakai kode', style: CText.stat.copyWith(fontSize: 20)),
+            Text('Gabung pakai kode', style: t.stat),
             const SizedBox(height: 8),
             Text(
               'Minta kode 6 karakter ke ketua kelompok, lalu masukkan di bawah.',
-              style: CText.meta,
+              style: t.meta,
             ),
             const SizedBox(height: 16),
             GestureDetector(
@@ -390,7 +394,7 @@ class _JoinGroupDialogState extends State<JoinGroupDialog> {
                     children: [
                       for (var i = 0; i < boxes; i++) ...[
                         if (i > 0) const SizedBox(width: 8),
-                        Expanded(child: _box(code, i)),
+                        Expanded(child: _box(context, code, i)),
                       ],
                     ],
                   ),
@@ -403,15 +407,15 @@ class _JoinGroupDialogState extends State<JoinGroupDialog> {
                 Icon(
                   _error == null ? Icons.info_outline : Icons.error_outline,
                   size: 16,
-                  color: _error == null ? ItsColors.inkMuted : CColors.error,
+                  color: _error == null ? cs.onSurfaceVariant : cs.error,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     _error ?? 'Kode berisi huruf kapital dan angka',
-                    style: CText.label.copyWith(
+                    style: t.label.copyWith(
                       fontWeight: FontWeight.w500,
-                      color: _error == null ? null : CColors.error,
+                      color: _error == null ? null : cs.error,
                     ),
                   ),
                 ),
@@ -439,27 +443,29 @@ class _JoinGroupDialogState extends State<JoinGroupDialog> {
     );
   }
 
-  Widget _box(String code, int i) {
+  Widget _box(BuildContext context, String code, int i) {
+    final cs = context.colors;
+    final t = context.text;
     final active = _focus.hasFocus && i == code.length;
     return AspectRatio(
       aspectRatio: 44 / 54,
       child: Container(
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: active ? Colors.white : CColors.carousel,
+          color: active ? cs.surface : cs.surfaceContainerLow,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: active ? ItsColors.blue : ItsColors.border,
+            color: active ? cs.primary : cs.surfaceContainerHigh,
             width: active ? 2 : 1,
           ),
         ),
         child: i < code.length
             ? Text(
                 code[i],
-                style: CText.stat.copyWith(fontSize: 20, color: ItsColors.blue),
+                style: t.stat.copyWith(color: cs.primary),
               )
             : active
-            ? Container(width: 2, height: 24, color: ItsColors.blue)
+            ? Container(width: 2, height: 24, color: cs.primary)
             : null,
       ),
     );

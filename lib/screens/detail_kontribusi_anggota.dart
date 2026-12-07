@@ -4,10 +4,8 @@ import 'package:collab/models/contribution.dart';
 import 'package:collab/models/group.dart';
 import 'package:collab/models/task.dart';
 import 'package:collab/utils/contribution_math.dart';
-import 'package:collab/utils/theme.dart';
-import 'package:collab/widgets/collab_ui.dart';
+import 'package:collab/utils/theme_context.dart';
 import 'package:collab/widgets/contribution_chart.dart';
-import 'package:collab/widgets/home_cards.dart';
 import 'package:collab/widgets/member_avatar.dart';
 
 /// Detail kontribusi satu anggota: skor, rincian perhitungan, dan tugas
@@ -30,6 +28,8 @@ class DetailKontribusiAnggotaScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     final totals = ContributionTotals.of(scores);
     final parts = contributionPartsOf(score, totals);
     final maxScale = chartMaxFor(scores, totals.fairShare);
@@ -64,16 +64,15 @@ class DetailKontribusiAnggotaScreen extends StatelessWidget {
       });
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: cs.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: cs.surface,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         title: const Text('Detail kontribusi'),
-        titleTextStyle: HomeText.headline.copyWith(
-          fontSize: 20,
+        titleTextStyle: tt.titleLarge?.copyWith(
           fontWeight: FontWeight.w800,
-          color: ItsColors.blue,
+          color: cs.primary,
         ),
       ),
       body: ListView(
@@ -108,12 +107,14 @@ class _MemberCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     final nrp = member.nrp?.trim();
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ItsColors.border),
+        border: Border.all(color: cs.surfaceContainerHigh),
       ),
       child: Row(
         children: [
@@ -131,28 +132,22 @@ class _MemberCard extends StatelessWidget {
                   member.fullName,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontFamily: AppFonts.text,
-                    fontSize: 16,
+                  style: tt.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: ItsColors.ink,
+                    color: cs.onSurface,
                   ),
                 ),
                 if (nrp != null && nrp.isNotEmpty) ...[
                   const SizedBox(height: 3),
                   Text(
                     'NRP $nrp',
-                    style: HomeText.meta.copyWith(fontSize: 12),
+                    style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                   ),
                 ],
                 const SizedBox(height: 3),
                 Text(
                   member.role.label,
-                  style: const TextStyle(
-                    fontFamily: AppFonts.text,
-                    fontSize: 13,
-                    color: ItsColors.ink,
-                  ),
+                  style: tt.bodyMedium?.copyWith(color: cs.onSurface),
                 ),
               ],
             ),
@@ -176,11 +171,13 @@ class _ScoreCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ItsColors.border),
+        border: Border.all(color: cs.surfaceContainerHigh),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -194,19 +191,14 @@ class _ScoreCard extends StatelessWidget {
                   children: [
                     Text(
                       'Skor kontribusi',
-                      style: HomeText.supporting.copyWith(fontSize: 12),
+                      style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       percentText(score.contributionPct),
-                      style: TextStyle(
-                        fontFamily: AppFonts.text,
-                        fontSize: 34,
+                      style: tt.headlineLarge?.copyWith(
                         fontWeight: FontWeight.w800,
-                        height: 1.05,
-                        color: score.needsAttention
-                            ? CColors.error
-                            : ItsColors.ink,
+                        color: score.needsAttention ? cs.error : cs.onSurface,
                       ),
                     ),
                   ],
@@ -217,17 +209,14 @@ class _ScoreCard extends StatelessWidget {
                 children: [
                   Text(
                     'Porsi adil',
-                    style: HomeText.supporting.copyWith(fontSize: 12),
+                    style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     percentText(totals.fairShare),
-                    style: const TextStyle(
-                      fontFamily: AppFonts.text,
-                      fontSize: 20,
+                    style: tt.titleLarge?.copyWith(
                       fontWeight: FontWeight.w700,
-                      height: 1.1,
-                      color: ItsColors.blue,
+                      color: cs.primary,
                     ),
                   ),
                 ],
@@ -250,10 +239,10 @@ class _ScoreCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
+                Icon(
                   Icons.warning_amber_rounded,
                   size: 17,
-                  color: CColors.error,
+                  color: cs.error,
                 ),
                 const SizedBox(width: 6),
                 Expanded(
@@ -261,12 +250,7 @@ class _ScoreCard extends StatelessWidget {
                     'Di bawah batas peringatan '
                     '${percentText(totals.warning)}. Kelompok melihat tanda '
                     'ini di daftar kontribusi.',
-                    style: const TextStyle(
-                      fontFamily: AppFonts.text,
-                      fontSize: 12,
-                      height: 1.45,
-                      color: CColors.error,
-                    ),
+                    style: tt.bodySmall?.copyWith(color: cs.error),
                   ),
                 ),
               ],
@@ -293,6 +277,9 @@ class _BreakdownCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final t = context.text;
+    final tt = context.textTheme;
     final taskShare = shareOf(score.taskPoints, totals.tasks);
     final attendanceShare = shareOf(
       score.meetingsAttended.toDouble(),
@@ -308,12 +295,12 @@ class _BreakdownCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ItsColors.border),
+        border: Border.all(color: cs.surfaceContainerHigh),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Rincian perhitungan', style: HomeText.section),
+          Text('Rincian perhitungan', style: t.section),
           const SizedBox(height: 10),
           _ComponentRow(
             icon: Icons.checklist_rounded,
@@ -324,7 +311,7 @@ class _BreakdownCard extends StatelessWidget {
             share: 'porsi ${percentText(taskShare)} × 60%',
             value: percentText(parts.tasks, decimals: 2),
           ),
-          const Divider(height: 20, color: ItsColors.border),
+          Divider(height: 20, color: cs.surfaceContainerHigh),
           _ComponentRow(
             icon: Icons.groups_rounded,
             title: 'Kehadiran (15%)',
@@ -334,7 +321,7 @@ class _BreakdownCard extends StatelessWidget {
             share: 'porsi ${percentText(attendanceShare)} × 15%',
             value: percentText(parts.attendance, decimals: 2),
           ),
-          const Divider(height: 20, color: ItsColors.border),
+          Divider(height: 20, color: cs.surfaceContainerHigh),
           _ComponentRow(
             icon: Icons.rate_review_outlined,
             title: 'Peer review (15%)',
@@ -344,7 +331,7 @@ class _BreakdownCard extends StatelessWidget {
             share: 'porsi ${percentText(reviewShare)} × 15%',
             value: percentText(parts.review, decimals: 2),
           ),
-          const Divider(height: 20, color: ItsColors.border),
+          Divider(height: 20, color: cs.surfaceContainerHigh),
           _ComponentRow(
             icon: Icons.check_circle_outline,
             title: 'Validasi (10%)',
@@ -354,29 +341,23 @@ class _BreakdownCard extends StatelessWidget {
             share: 'porsi ${percentText(validationShare)} × 10%',
             value: percentText(parts.validation, decimals: 2),
           ),
-          const Divider(height: 20, color: ItsColors.border),
+          Divider(height: 20, color: cs.surfaceContainerHigh),
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Total skor',
-                  style: TextStyle(
-                    fontFamily: AppFonts.text,
-                    fontSize: 15,
+                  style: tt.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: ItsColors.ink,
+                    color: cs.onSurface,
                   ),
                 ),
               ),
               Text(
                 percentText(score.contributionPct),
-                style: TextStyle(
-                  fontFamily: AppFonts.text,
-                  fontSize: 16,
+                style: tt.titleSmall?.copyWith(
                   fontWeight: FontWeight.w800,
-                  color: score.needsAttention
-                      ? CColors.error
-                      : ItsColors.ink,
+                  color: score.needsAttention ? cs.error : cs.onSurface,
                 ),
               ),
             ],
@@ -404,12 +385,14 @@ class _ComponentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 1),
-          child: Icon(icon, size: 22, color: ItsColors.ink),
+          child: Icon(icon, size: 22, color: cs.onSurface),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -418,27 +401,29 @@ class _ComponentRow extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(
-                  fontFamily: AppFonts.text,
-                  fontSize: 14,
+                style: tt.labelLarge?.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: ItsColors.ink,
+                  color: cs.onSurface,
                 ),
               ),
               const SizedBox(height: 2),
-              Text(detail, style: HomeText.meta.copyWith(fontSize: 12)),
-              Text(share, style: HomeText.meta.copyWith(fontSize: 12)),
+              Text(
+                detail,
+                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+              ),
+              Text(
+                share,
+                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+              ),
             ],
           ),
         ),
         const SizedBox(width: 8),
         Text(
           value,
-          style: const TextStyle(
-            fontFamily: AppFonts.text,
-            fontSize: 14,
+          style: tt.labelLarge?.copyWith(
             fontWeight: FontWeight.w700,
-            color: ItsColors.ink,
+            color: cs.onSurface,
           ),
         ),
       ],
@@ -454,20 +439,23 @@ class _TasksCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final t = context.text;
+    final tt = context.textTheme;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ItsColors.border),
+        border: Border.all(color: cs.surfaceContainerHigh),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Tugas yang dihitung', style: HomeText.section),
+          Text('Tugas yang dihitung', style: t.section),
           const SizedBox(height: 2),
           Text(
             'Hanya tugas berstatus Disetujui. Terlambat dikali 0,7.',
-            style: HomeText.meta.copyWith(fontSize: 11.5),
+            style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
           ),
           const SizedBox(height: 6),
           if (tasks.isEmpty)
@@ -475,32 +463,28 @@ class _TasksCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 10),
               child: Text(
                 'Belum ada tugas yang disetujui atau ditolak.',
-                style: HomeText.meta.copyWith(fontSize: 12),
+                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
               ),
             )
           else
             for (final task in tasks) _TaskRow(task: task),
-          const Divider(height: 20, color: ItsColors.border),
+          Divider(height: 20, color: cs.surfaceContainerHigh),
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Total poin tugas',
-                  style: TextStyle(
-                    fontFamily: AppFonts.text,
-                    fontSize: 14,
+                  style: tt.labelLarge?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: ItsColors.ink,
+                    color: cs.onSurface,
                   ),
                 ),
               ),
               Text(
                 decimalText(score.taskPoints, 1),
-                style: const TextStyle(
-                  fontFamily: AppFonts.text,
-                  fontSize: 14,
+                style: tt.labelLarge?.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: ItsColors.ink,
+                  color: cs.onSurface,
                 ),
               ),
             ],
@@ -518,6 +502,8 @@ class _TaskRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     final approved = task.status == TaskStatus.approved;
     final late = isTaskLate(task);
     final points = taskPointsOf(task);
@@ -533,7 +519,7 @@ class _TaskRow extends StatelessWidget {
           Icon(
             approved ? Icons.check_circle : Icons.cancel,
             size: 21,
-            color: ItsColors.ink,
+            color: cs.onSurface,
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -544,26 +530,25 @@ class _TaskRow extends StatelessWidget {
                   task.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontFamily: AppFonts.text,
-                    fontSize: 13.5,
+                  style: tt.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: ItsColors.ink,
+                    color: cs.onSurface,
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(detail, style: HomeText.meta.copyWith(fontSize: 11.5)),
+                Text(
+                  detail,
+                  style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
               ],
             ),
           ),
           const SizedBox(width: 8),
           Text(
             approved ? '+${decimalText(points, 1)}' : '0',
-            style: const TextStyle(
-              fontFamily: AppFonts.text,
-              fontSize: 13,
+            style: tt.bodyMedium?.copyWith(
               fontWeight: FontWeight.w700,
-              color: ItsColors.ink,
+              color: cs.onSurface,
             ),
           ),
         ],

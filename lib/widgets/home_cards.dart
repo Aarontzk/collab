@@ -1,75 +1,60 @@
 import 'package:flutter/material.dart';
 
 import 'package:collab/utils/theme.dart';
+import 'package:collab/utils/theme_context.dart';
 
-/// Tipografi kit M3 di Figma (Roboto) untuk beranda.
+/// Tipografi kit M3 untuk beranda, diturunkan dari textTheme & colorScheme.
 abstract final class HomeText {
-  /// Headline Medium, judul App bar Large.
-  static const pageTitle = TextStyle(
-    fontFamily: AppFonts.component,
-    fontSize: 20,
-    height: 26 / 20,
-    fontWeight: FontWeight.w700,
-    color: ItsColors.ink,
-  );
+  static ColorScheme get _cs => collabTheme.colorScheme;
+  static TextTheme get _tt => collabTheme.textTheme;
 
-  /// Title Large, judul section.
-  static const section = TextStyle(
-    fontFamily: AppFonts.component,
-    fontSize: 17,
-    height: 22 / 17,
-    fontWeight: FontWeight.w700,
-    color: ItsColors.ink,
-  );
+  /// Judul halaman besar.
+  static TextStyle get pageTitle =>
+      (_tt.titleLarge ?? const TextStyle()).copyWith(
+        fontWeight: FontWeight.w700,
+        color: _cs.onSurface,
+      );
 
-  static const headline = TextStyle(
-    fontFamily: AppFonts.body,
-    fontSize: 15,
-    height: 20 / 15,
-    color: ItsColors.ink,
-  );
+  /// Judul section.
+  static TextStyle get section =>
+      (_tt.titleMedium ?? const TextStyle()).copyWith(
+        fontWeight: FontWeight.w700,
+        color: _cs.onSurface,
+      );
 
-  static const supporting = TextStyle(
-    fontFamily: AppFonts.body,
-    fontSize: 13,
-    height: 18 / 13,
-    color: ItsColors.inkMuted,
-  );
+  static TextStyle get headline =>
+      (_tt.bodyLarge ?? const TextStyle()).copyWith(color: _cs.onSurface);
+
+  static TextStyle get supporting =>
+      (_tt.bodyMedium ?? const TextStyle()).copyWith(
+        color: _cs.onSurfaceVariant,
+      );
 
   /// Judul kartu (nama kelompok, angka utama).
-  static const cardTitle = TextStyle(
-    fontFamily: AppFonts.text,
-    fontSize: 16,
-    height: 22 / 16,
-    fontWeight: FontWeight.w700,
-    color: ItsColors.ink,
-  );
+  static TextStyle get cardTitle =>
+      (_tt.titleSmall ?? const TextStyle()).copyWith(
+        fontWeight: FontWeight.w700,
+        color: _cs.onSurface,
+      );
 
   /// Teks keterangan kecil.
-  static const meta = TextStyle(
-    fontFamily: AppFonts.body,
-    fontSize: 12,
-    height: 16 / 12,
-    color: ItsColors.inkMuted,
-  );
+  static TextStyle get meta =>
+      (_tt.bodySmall ?? const TextStyle()).copyWith(
+        color: _cs.onSurfaceVariant,
+      );
 
   /// Label pill/chip.
-  static const label = TextStyle(
-    fontFamily: AppFonts.text,
-    fontSize: 12,
-    height: 16 / 12,
-    fontWeight: FontWeight.w500,
-    color: ItsColors.inkMuted,
-  );
+  static TextStyle get label =>
+      (_tt.labelMedium ?? const TextStyle()).copyWith(
+        fontWeight: FontWeight.w500,
+        color: _cs.onSurfaceVariant,
+      );
 
-  static const trailing = TextStyle(
-    fontFamily: AppFonts.component,
-    fontSize: 12,
-    height: 16 / 12,
-    letterSpacing: 0.5,
-    fontWeight: FontWeight.w500,
-    color: ItsColors.inkMuted,
-  );
+  static TextStyle get trailing =>
+      (_tt.labelMedium ?? const TextStyle()).copyWith(
+        fontWeight: FontWeight.w500,
+        color: _cs.onSurfaceVariant,
+      );
 }
 
 /// Judul section seperti contoh kit: teks saja, tanpa kalimat penjelas.
@@ -79,9 +64,17 @@ class SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 24, 16, 4),
-      child: Text(text, style: HomeText.section),
+      child: Text(
+        text,
+        style: tt.titleMedium?.copyWith(
+          fontWeight: FontWeight.w700,
+          color: cs.onSurface,
+        ),
+      ),
     );
   }
 }
@@ -105,6 +98,8 @@ class MonogramTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     final label = trailing;
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -112,23 +107,34 @@ class MonogramTile extends StatelessWidget {
       onTap: onTap,
       leading: CircleAvatar(
         radius: 20,
-        backgroundColor: ItsColors.blueContainer,
+        backgroundColor: cs.primaryContainer,
         child: Text(
           initial.characters.first.toUpperCase(),
-          style: HomeText.headline.copyWith(
-            color: ItsColors.onBlueContainer,
+          style: tt.bodyLarge?.copyWith(
+            color: cs.onPrimaryContainer,
             fontWeight: FontWeight.w500,
           ),
         ),
       ),
       title: Text(
         title,
-        style: HomeText.headline,
+        style: tt.bodyLarge?.copyWith(color: cs.onSurface),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
-      subtitle: Text(subtitle, style: HomeText.supporting),
-      trailing: label == null ? null : Text(label, style: HomeText.trailing),
+      subtitle: Text(
+        subtitle,
+        style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+      ),
+      trailing: label == null
+          ? null
+          : Text(
+              label,
+              style: tt.labelMedium?.copyWith(
+                fontWeight: FontWeight.w500,
+                color: cs.onSurfaceVariant,
+              ),
+            ),
     );
   }
 }

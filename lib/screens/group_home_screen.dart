@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:collab/widgets/member_avatar.dart';
 import 'package:flutter/services.dart';
 
-import 'package:collab/utils/theme.dart';
+import 'package:collab/utils/theme_context.dart';
 import 'package:collab/widgets/collab_ui.dart';
 import 'package:collab/widgets/common_widgets.dart';
 import 'package:collab/screens/detail_kontribusi_kelompok.dart';
@@ -189,6 +189,8 @@ class _GroupInfoSheetState extends State<GroupInfoSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final t = context.text;
     final g = widget.group;
     final course = g.courseName;
     final shown = widget.members
@@ -217,7 +219,7 @@ class _GroupInfoSheetState extends State<GroupInfoSheet> {
                   IconButton(
                     tooltip: 'Edit kelompok',
                     icon: const Icon(Icons.edit_outlined),
-                    color: ItsColors.blue,
+                    color: cs.primary,
                     onPressed: widget.onEdit,
                   ),
               ],
@@ -238,7 +240,7 @@ class _GroupInfoSheetState extends State<GroupInfoSheet> {
                 Expanded(
                   child: Text(
                     'Anggota',
-                    style: CText.sectionStrong.copyWith(fontSize: 15),
+                    style: t.cardTitle.copyWith(fontWeight: FontWeight.w800),
                   ),
                 ),
                 DropdownPill<MemberRole?>(
@@ -267,7 +269,7 @@ class _GroupInfoSheetState extends State<GroupInfoSheet> {
                     Expanded(
                       child: Text(
                         m.fullName,
-                        style: CText.body.copyWith(fontWeight: FontWeight.w600),
+                        style: t.body.copyWith(fontWeight: FontWeight.w600),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -313,9 +315,11 @@ class _DangerButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const red = CColors.error;
+    final cs = context.colors;
+    final t = context.text;
+    final red = cs.error;
     return Material(
-      color: CColors.errorContainer,
+      color: cs.errorContainer,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -329,7 +333,7 @@ class _DangerButton extends StatelessWidget {
               const SizedBox(width: 12),
               Text(
                 label,
-                style: CText.body.copyWith(
+                style: t.body.copyWith(
                   fontWeight: FontWeight.w700,
                   color: red,
                 ),
@@ -356,16 +360,18 @@ class _CodeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = secret ? ItsColors.onYellowContainer : ItsColors.blue;
+    final cs = context.colors;
+    final t = context.text;
+    final ink = secret ? cs.onTertiaryContainer : cs.primary;
     final labelColor = secret
-        ? ItsColors.onYellowContainer
-        : ItsColors.inkMuted;
+        ? cs.onTertiaryContainer
+        : cs.onSurfaceVariant;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: secret ? ItsColors.yellowContainer : CColors.carousel,
+        color: secret ? cs.tertiaryContainer : cs.surfaceContainerLow,
         borderRadius: BorderRadius.circular(16),
-        border: secret ? null : Border.all(color: ItsColors.border),
+        border: secret ? null : Border.all(color: cs.surfaceContainerHigh),
       ),
       child: Row(
         children: [
@@ -375,13 +381,13 @@ class _CodeCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Text(label, style: CText.label.copyWith(color: labelColor)),
+                    Text(label, style: t.label.copyWith(color: labelColor)),
                     if (secret) ...[
                       const SizedBox(width: 8),
                       Pill(
                         'Rahasiakan',
-                        foreground: ItsColors.onYellowContainer,
-                        style: CText.chip.copyWith(fontSize: 12),
+                        foreground: cs.onTertiaryContainer,
+                        style: t.chip,
                       ),
                     ],
                   ],
@@ -389,8 +395,7 @@ class _CodeCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   code,
-                  style: CText.stat.copyWith(
-                    fontSize: 20,
+                  style: t.stat.copyWith(
                     letterSpacing: 24 * 0.12,
                     color: ink,
                   ),
@@ -399,10 +404,10 @@ class _CodeCard extends StatelessWidget {
             ),
           ),
           Material(
-            color: Colors.white,
+            color: cs.surface,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
-              side: const BorderSide(color: CColors.chipBorder),
+              side: BorderSide(color: cs.surfaceContainerHigh),
             ),
             child: IconButton(
               tooltip: 'Salin',

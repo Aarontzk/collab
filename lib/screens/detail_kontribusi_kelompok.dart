@@ -9,10 +9,10 @@ import 'package:collab/screens/detail_kontribusi_anggota.dart';
 import 'package:collab/screens/pratinjau_laporan_kontribusi.dart';
 import 'package:collab/utils/contribution_math.dart';
 import 'package:collab/utils/theme.dart';
+import 'package:collab/utils/theme_context.dart';
 import 'package:collab/widgets/collab_ui.dart';
 import 'package:collab/widgets/contribution_chart.dart';
 import 'package:collab/widgets/contribution_nav_bar.dart';
-import 'package:collab/widgets/home_cards.dart';
 import 'package:collab/widgets/member_avatar.dart';
 
 /// Halaman Kontribusi satu kelompok: porsi adil, grafik skor, dan komposisi.
@@ -112,10 +112,12 @@ class _DetailKontribusiKelompokScreenState
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: cs.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: cs.surface,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         title: Text(
@@ -123,10 +125,9 @@ class _DetailKontribusiKelompokScreenState
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        titleTextStyle: HomeText.headline.copyWith(
-          fontSize: 20,
+        titleTextStyle: tt.titleLarge?.copyWith(
           fontWeight: FontWeight.w800,
-          color: ItsColors.blue,
+          color: cs.primary,
         ),
       ),
       body: ListView(
@@ -137,13 +138,9 @@ class _DetailKontribusiKelompokScreenState
               Expanded(
                 child: Text(
                   'Kontribusi',
-                  style: const TextStyle(
-                    fontFamily: AppFonts.text,
-                    fontSize: 28,
+                  style: tt.headlineMedium?.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: ItsColors.ink,
-                    height: 1.1,
-                    letterSpacing: -0.5,
+                    color: cs.onSurface,
                   ),
                 ),
               ),
@@ -152,14 +149,12 @@ class _DetailKontribusiKelompokScreenState
                 icon: const Icon(Icons.download_outlined, size: 18),
                 label: const Text('Ekspor PDF'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: ItsColors.ink,
+                  foregroundColor: cs.onSurface,
                   minimumSize: const Size(0, 40),
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   shape: const StadiumBorder(),
-                  side: const BorderSide(color: Color(0xFFC4C6D0)),
-                  textStyle: const TextStyle(
-                    fontFamily: AppFonts.text,
-                    fontSize: 13,
+                  side: BorderSide(color: cs.outlineVariant),
+                  textStyle: tt.labelLarge?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -179,14 +174,12 @@ class _DetailKontribusiKelompokScreenState
             child: FilledButton(
               onPressed: _showFormula,
               style: FilledButton.styleFrom(
-                backgroundColor: ItsColors.blue,
-                foregroundColor: Colors.white,
+                backgroundColor: cs.primary,
+                foregroundColor: cs.onPrimary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                textStyle: const TextStyle(
-                  fontFamily: AppFonts.text,
-                  fontSize: 15,
+                textStyle: tt.titleSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -257,11 +250,13 @@ class _FairShareCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ItsColors.border),
+        border: Border.all(color: cs.surfaceContainerHigh),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -273,22 +268,26 @@ class _FairShareCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Porsi adil', style: HomeText.supporting),
+                    Text(
+                      'Porsi adil',
+                      style: tt.bodyMedium?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
                     const SizedBox(height: 2),
                     Text(
                       percentText(fairShare),
-                      style: const TextStyle(
-                        fontFamily: AppFonts.text,
-                        fontSize: 28,
+                      style: tt.headlineMedium?.copyWith(
                         fontWeight: FontWeight.w800,
-                        height: 1.1,
-                        color: ItsColors.blue,
+                        color: cs.primary,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       '100% ÷ $memberCount anggota',
-                      style: HomeText.meta.copyWith(fontSize: 11),
+                      style: tt.labelSmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -297,22 +296,26 @@ class _FairShareCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text('Batas peringatan', style: HomeText.supporting),
+                    Text(
+                      'Batas peringatan',
+                      style: tt.bodyMedium?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
                     const SizedBox(height: 2),
                     Text(
                       percentText(warning),
-                      style: const TextStyle(
-                        fontFamily: AppFonts.text,
-                        fontSize: 28,
+                      style: tt.headlineMedium?.copyWith(
                         fontWeight: FontWeight.w800,
-                        height: 1.1,
-                        color: CColors.error,
+                        color: cs.error,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       '50% × porsi adil',
-                      style: HomeText.meta.copyWith(fontSize: 11),
+                      style: tt.labelSmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -321,23 +324,21 @@ class _FairShareCard extends StatelessWidget {
           ),
           if (attentionCount > 0) ...[
             const SizedBox(height: 12),
-            const Divider(height: 1, color: ItsColors.border),
+            Divider(height: 1, color: cs.surfaceContainerHigh),
             const SizedBox(height: 10),
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.warning_amber_rounded,
                   size: 17,
-                  color: CColors.error,
+                  color: cs.error,
                 ),
                 const SizedBox(width: 6),
                 Text(
                   '$attentionCount anggota perlu perhatian',
-                  style: const TextStyle(
-                    fontFamily: AppFonts.text,
-                    fontSize: 12,
+                  style: tt.labelMedium?.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: CColors.error,
+                    color: cs.error,
                   ),
                 ),
               ],
@@ -357,12 +358,13 @@ class _SegmentTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cs.surface,
         borderRadius: BorderRadius.circular(100),
-        border: Border.all(color: const Color(0xFFC4C6D0)),
+        border: Border.all(color: cs.outlineVariant),
       ),
       child: Row(
         children: [
@@ -399,12 +401,14 @@ class _Segment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     final radius = BorderRadius.circular(100);
     return Semantics(
       selected: active,
       button: true,
       child: Material(
-        color: active ? ItsColors.skyContainer : Colors.white,
+        color: active ? cs.secondaryContainer : cs.surface,
         borderRadius: radius,
         child: InkWell(
           borderRadius: radius,
@@ -415,20 +419,18 @@ class _Segment extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (active) ...[
-                  const Icon(
+                  Icon(
                     Icons.check,
                     size: 18,
-                    color: ItsColors.onSkyContainer,
+                    color: cs.onSecondaryContainer,
                   ),
                   const SizedBox(width: 6),
                 ],
                 Text(
                   label,
-                  style: TextStyle(
-                    fontFamily: AppFonts.text,
-                    fontSize: 14,
+                  style: tt.labelLarge?.copyWith(
                     fontWeight: active ? FontWeight.w700 : FontWeight.w600,
-                    color: active ? ItsColors.onSkyContainer : ItsColors.ink,
+                    color: active ? cs.onSecondaryContainer : cs.onSurface,
                   ),
                 ),
               ],
@@ -453,20 +455,23 @@ class _ChartCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final t = context.text;
+    final tt = context.textTheme;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ItsColors.border),
+        border: Border.all(color: cs.surfaceContainerHigh),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Skor per anggota', style: HomeText.section),
+          Text('Skor per anggota', style: t.section),
           const SizedBox(height: 2),
           Text(
             'Panjang bar = skor total, warna = asal skornya.',
-            style: HomeText.meta.copyWith(fontSize: 11.5),
+            style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
           ),
           const SizedBox(height: 12),
           Wrap(
@@ -500,6 +505,8 @@ class _LegendDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -511,11 +518,7 @@ class _LegendDot extends StatelessWidget {
         const SizedBox(width: 5),
         Text(
           label,
-          style: const TextStyle(
-            fontFamily: AppFonts.text,
-            fontSize: 11,
-            color: ItsColors.inkMuted,
-          ),
+          style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
         ),
       ],
     );
@@ -539,16 +542,18 @@ class _MemberListCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final t = context.text;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ItsColors.border),
+        border: Border.all(color: cs.surfaceContainerHigh),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Rincian per anggota', style: HomeText.section),
+          Text('Rincian per anggota', style: t.section),
           const SizedBox(height: 4),
           for (final score in scores)
             _MemberSummaryRow(
@@ -581,8 +586,10 @@ class _MemberSummaryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     final label = scoreLabel(score.contributionPct, fairShare);
-    final accent = score.needsAttention ? CColors.error : ItsColors.ink;
+    final accent = score.needsAttention ? cs.error : cs.onSurface;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
@@ -609,22 +616,17 @@ class _MemberSummaryRow extends StatelessWidget {
                           score.fullName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontFamily: AppFonts.text,
-                            fontSize: 15,
+                          style: tt.titleSmall?.copyWith(
                             fontWeight: FontWeight.w700,
-                            color: ItsColors.ink,
+                            color: cs.onSurface,
                           ),
                         ),
                       ),
                       const SizedBox(width: 8),
                       Text(
                         percentText(score.contributionPct),
-                        style: TextStyle(
-                          fontFamily: AppFonts.text,
-                          fontSize: 20,
+                        style: tt.titleLarge?.copyWith(
                           fontWeight: FontWeight.w800,
-                          height: 1.1,
                           color: accent,
                         ),
                       ),
@@ -633,11 +635,7 @@ class _MemberSummaryRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     label,
-                    style: const TextStyle(
-                      fontFamily: AppFonts.text,
-                      fontSize: 12.5,
-                      color: ItsColors.ink,
-                    ),
+                    style: tt.bodySmall?.copyWith(color: cs.onSurface),
                   ),
                   const SizedBox(height: 12),
                   Row(
@@ -680,24 +678,24 @@ class _MetricColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: HomeText.meta.copyWith(fontSize: 10.5),
+            style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
           ),
           const SizedBox(height: 2),
           Text(
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontFamily: AppFonts.text,
-              fontSize: 13,
+            style: tt.bodyMedium?.copyWith(
               fontWeight: FontWeight.w700,
-              color: ItsColors.ink,
+              color: cs.onSurface,
             ),
           ),
         ],
@@ -717,15 +715,6 @@ class _CompositionTab extends StatelessWidget {
   final int memberCount;
   final double fairShare;
 
-  static const _palette = [
-    ItsColors.blue,
-    ItsColors.skyBlue,
-    Color(0xFF4C9BC7),
-    Color(0xFF5C6FA8),
-    ItsColors.lightBlue,
-    ItsColors.yellow,
-  ];
-
   @override
   Widget build(BuildContext context) {
     if (scores.isEmpty) {
@@ -734,11 +723,23 @@ class _CompositionTab extends StatelessWidget {
         'rapat, atau peer review.',
       );
     }
+    final cs = context.colors;
+    final t = context.text;
+    final tt = context.textTheme;
+    // palet data grafik
+    final palette = [
+      cs.primary,
+      cs.secondary,
+      const Color(0xFF4C9BC7),
+      const Color(0xFF5C6FA8),
+      cs.secondaryFixedDim,
+      ItsColors.yellow,
+    ];
     final colors = [
       for (var i = 0; i < scores.length; i++)
         scores[i].needsAttention
-            ? CColors.error
-            : _palette[i % _palette.length],
+            ? cs.error
+            : palette[i % palette.length],
     ];
 
     return Column(
@@ -748,16 +749,16 @@ class _CompositionTab extends StatelessWidget {
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: ItsColors.border),
+            border: Border.all(color: cs.surfaceContainerHigh),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Pembagian 100% kelompok', style: HomeText.section),
+              Text('Pembagian 100% kelompok', style: t.section),
               const SizedBox(height: 2),
               Text(
                 'Gambaran cepat untuk dosen dan ketua.',
-                style: HomeText.meta.copyWith(fontSize: 11.5),
+                style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
               ),
               const SizedBox(height: 16),
               Center(
@@ -780,16 +781,18 @@ class _CompositionTab extends StatelessWidget {
                         children: [
                           Text(
                             '$memberCount',
-                            style: const TextStyle(
-                              fontFamily: AppFonts.text,
-                              fontSize: 28,
+                            style: tt.headlineMedium?.copyWith(
                               fontWeight: FontWeight.w800,
-                              height: 1,
-                              color: ItsColors.ink,
+                              color: cs.onSurface,
                             ),
                           ),
                           const SizedBox(height: 2),
-                          Text('anggota', style: HomeText.meta),
+                          Text(
+                            'anggota',
+                            style: tt.bodySmall?.copyWith(
+                              color: cs.onSurfaceVariant,
+                            ),
+                          ),
                         ],
                       ),
                     ],
@@ -816,24 +819,20 @@ class _CompositionTab extends StatelessWidget {
                           scores[i].fullName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontFamily: AppFonts.text,
-                            fontSize: 13,
+                          style: tt.bodyMedium?.copyWith(
                             fontWeight: FontWeight.w500,
-                            color: ItsColors.ink,
+                            color: cs.onSurface,
                           ),
                         ),
                       ),
                       const SizedBox(width: 8),
                       Text(
                         percentText(scores[i].contributionPct),
-                        style: TextStyle(
-                          fontFamily: AppFonts.text,
-                          fontSize: 13,
+                        style: tt.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: scores[i].needsAttention
-                              ? CColors.error
-                              : ItsColors.ink,
+                              ? cs.error
+                              : cs.onSurface,
                         ),
                       ),
                     ],
@@ -896,6 +895,9 @@ class _LabelMeaningCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final t = context.text;
+    final tt = context.textTheme;
     final high = fairShare * 1.25;
     final balanced = fairShare * 0.9;
     final warning = warningOf(fairShare);
@@ -904,17 +906,17 @@ class _LabelMeaningCard extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ItsColors.border),
+        border: Border.all(color: cs.surfaceContainerHigh),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Arti label', style: HomeText.section),
+          Text('Arti label', style: t.section),
           const SizedBox(height: 2),
           Text(
             'Skor dibandingkan dengan porsi adil (${percentText(fairShare)}), '
             'jadi tetap adil berapa pun jumlah anggotanya.',
-            style: HomeText.meta.copyWith(fontSize: 11.5, height: 1.5),
+            style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
           ),
           const SizedBox(height: 12),
           _LabelMeaningRow(
@@ -922,19 +924,19 @@ class _LabelMeaningCard extends StatelessWidget {
             rule: '≥ 1,25 × porsi adil',
             range: '≥ ${percentText(high)}',
           ),
-          const Divider(height: 1, color: ItsColors.border),
+          Divider(height: 1, color: cs.surfaceContainerHigh),
           _LabelMeaningRow(
             title: 'Seimbang',
             rule: '0,9 sampai < 1,25 × porsi adil',
             range: '${percentText(balanced)}–${percentText(high - 0.1)}',
           ),
-          const Divider(height: 1, color: ItsColors.border),
+          Divider(height: 1, color: cs.surfaceContainerHigh),
           _LabelMeaningRow(
             title: 'Di bawah rata-rata',
             rule: '0,5 sampai < 0,9 × porsi adil',
             range: '${percentText(warning)}–${percentText(balanced - 0.1)}',
           ),
-          const Divider(height: 1, color: ItsColors.border),
+          Divider(height: 1, color: cs.surfaceContainerHigh),
           _LabelMeaningRow(
             title: 'Perlu perhatian',
             rule: '< 0,5 × porsi adil',
@@ -943,7 +945,7 @@ class _LabelMeaningCard extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             'Label hanya alat bantu. Keputusan nilai akhir tetap di dosen.',
-            style: HomeText.meta.copyWith(fontSize: 11, height: 1.5),
+            style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
           ),
         ],
       ),
@@ -964,6 +966,8 @@ class _LabelMeaningRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
@@ -975,26 +979,25 @@ class _LabelMeaningRow extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    fontFamily: AppFonts.text,
-                    fontSize: 15,
+                  style: tt.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: ItsColors.ink,
+                    color: cs.onSurface,
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(rule, style: HomeText.meta.copyWith(fontSize: 12)),
+                Text(
+                  rule,
+                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
               ],
             ),
           ),
           const SizedBox(width: 12),
           Text(
             range,
-            style: const TextStyle(
-              fontFamily: AppFonts.text,
-              fontSize: 14,
+            style: tt.labelLarge?.copyWith(
               fontWeight: FontWeight.w700,
-              color: ItsColors.ink,
+              color: cs.onSurface,
             ),
           ),
         ],
@@ -1017,19 +1020,19 @@ class _ExportSheetState extends State<_ExportSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _SheetTitle(title: 'Ekspor laporan PDF', subtitle: widget.group.name),
         const SizedBox(height: 16),
-        const Text(
+        Text(
           'Periode',
-          style: TextStyle(
-            fontFamily: AppFonts.text,
-            fontSize: 14,
+          style: tt.labelLarge?.copyWith(
             fontWeight: FontWeight.w700,
-            color: ItsColors.ink,
+            color: cs.onSurface,
           ),
         ),
         const SizedBox(height: 4),
@@ -1080,6 +1083,8 @@ class _PeriodRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
@@ -1092,16 +1097,14 @@ class _PeriodRow extends StatelessWidget {
                   ? Icons.radio_button_checked
                   : Icons.radio_button_unchecked,
               size: 22,
-              color: selected ? ItsColors.blue : CColors.outline,
+              color: selected ? cs.primary : cs.outlineVariant,
             ),
             const SizedBox(width: 14),
             Text(
               label,
-              style: const TextStyle(
-                fontFamily: AppFonts.text,
-                fontSize: 15,
+              style: tt.bodyLarge?.copyWith(
                 fontWeight: FontWeight.w500,
-                color: ItsColors.ink,
+                color: cs.onSurface,
               ),
             ),
           ],
@@ -1119,6 +1122,8 @@ class _FormulaSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     final warning = warningOf(fairShare);
     return SingleChildScrollView(
       child: Column(
@@ -1135,7 +1140,7 @@ class _FormulaSheet extends StatelessWidget {
           Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFC4C6D0)),
+              border: Border.all(color: cs.outlineVariant),
             ),
             child: Column(
               children: [
@@ -1150,16 +1155,14 @@ class _FormulaSheet extends StatelessWidget {
           Text(
             'Porsi = nilai anggota ÷ total nilai semua anggota di komponen '
             'itu. Keempat hasilnya dijumlah jadi skor kontribusi.',
-            style: HomeText.supporting.copyWith(height: 1.6),
+            style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
           ),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'Nilai tiap komponen',
-            style: TextStyle(
-              fontFamily: AppFonts.text,
-              fontSize: 14,
+            style: tt.labelLarge?.copyWith(
               fontWeight: FontWeight.w700,
-              color: ItsColors.ink,
+              color: cs.onSurface,
             ),
           ),
           const SizedBox(height: 6),
@@ -1168,13 +1171,11 @@ class _FormulaSheet extends StatelessWidget {
           const _Bullet('Tugas terlambat dikali 0,7'),
           const _Bullet('Peer review yang belum diisi dianggap 3,0'),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'Porsi adil dan peringatan',
-            style: TextStyle(
-              fontFamily: AppFonts.text,
-              fontSize: 14,
+            style: tt.labelLarge?.copyWith(
               fontWeight: FontWeight.w700,
-              color: ItsColors.ink,
+              color: cs.onSurface,
             ),
           ),
           const SizedBox(height: 6),
@@ -1218,33 +1219,31 @@ class _WeightRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       decoration: BoxDecoration(
         border: first
             ? null
-            : const Border(top: BorderSide(color: Color(0xFFE2E4EC))),
+            : Border(top: BorderSide(color: cs.surfaceContainerHigh)),
       ),
       child: Row(
         children: [
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(
-                fontFamily: AppFonts.text,
-                fontSize: 15,
+              style: tt.bodyLarge?.copyWith(
                 fontWeight: FontWeight.w500,
-                color: ItsColors.ink,
+                color: cs.onSurface,
               ),
             ),
           ),
           Text(
             weight,
-            style: const TextStyle(
-              fontFamily: AppFonts.text,
-              fontSize: 14,
+            style: tt.labelLarge?.copyWith(
               fontWeight: FontWeight.w600,
-              color: ItsColors.ink,
+              color: cs.onSurface,
             ),
           ),
         ],
@@ -1260,27 +1259,24 @@ class _Bullet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 3),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(
+          SizedBox(
             width: 14,
             child: Text(
               '•',
-              style: TextStyle(
-                fontFamily: AppFonts.text,
-                fontSize: 13,
-                height: 1.55,
-                color: ItsColors.inkMuted,
-              ),
+              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
             ),
           ),
           Expanded(
             child: Text(
               text,
-              style: HomeText.supporting.copyWith(height: 1.55),
+              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
             ),
           ),
         ],
@@ -1296,15 +1292,17 @@ class _InfoNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(Icons.info_outline, size: 18, color: ItsColors.inkMuted),
+        Icon(Icons.info_outline, size: 18, color: cs.onSurfaceVariant),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             text,
-            style: HomeText.meta.copyWith(fontSize: 12, height: 1.5),
+            style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
           ),
         ),
       ],
@@ -1320,6 +1318,8 @@ class _SheetTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1328,7 +1328,7 @@ class _SheetTitle extends StatelessWidget {
             width: 32,
             height: 4,
             decoration: BoxDecoration(
-              color: CColors.outline,
+              color: cs.outlineVariant,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -1336,17 +1336,17 @@ class _SheetTitle extends StatelessWidget {
         const SizedBox(height: 16),
         Text(
           title,
-          style: const TextStyle(
-            fontFamily: AppFonts.text,
-            fontSize: 22,
+          style: tt.titleLarge?.copyWith(
             fontWeight: FontWeight.w800,
-            height: 1.2,
-            color: ItsColors.ink,
+            color: cs.onSurface,
           ),
         ),
         if (subtitle != null) ...[
           const SizedBox(height: 4),
-          Text(subtitle!, style: HomeText.supporting.copyWith(height: 1.5)),
+          Text(
+            subtitle!,
+            style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+          ),
         ],
       ],
     );

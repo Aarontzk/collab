@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:collab/models/contribution.dart';
 import 'package:collab/utils/contribution_math.dart';
-import 'package:collab/utils/theme.dart';
+import 'package:collab/utils/theme_context.dart';
 
 /// Grafik batang bertumpuk: panjang bar = skor, warna = asal skornya.
 ///
@@ -37,11 +37,12 @@ class ContributionBarChart extends StatelessWidget {
   final bool showFairLabel;
   final bool compact;
 
+  // palet data grafik
   static const partColors = [
-    ItsColors.blue,
-    ItsColors.skyBlue,
-    ItsColors.lightBlue,
-    ItsColors.yellow,
+    Color(0xFF4A5C92),
+    Color(0xFF30628C),
+    Color(0xFF9CCBFB),
+    Color(0xFFFDBB16),
   ];
 
   static const partLabels = ['Tugas', 'Kehadiran', 'Peer review', 'Validasi'];
@@ -49,6 +50,8 @@ class ContributionBarChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (scores.isEmpty) return const SizedBox.shrink();
+    final cs = context.colors;
+    final tt = context.textTheme;
     final maxScale = scaleMax ?? chartMaxFor(scores, totals.fairShare);
     const gap = 8.0;
     final nameWidth = showNames ? (compact ? 54.0 : 68.0) : 0.0;
@@ -89,11 +92,9 @@ class ContributionBarChart extends StatelessWidget {
                       child: Text(
                         'Porsi adil ${percentText(totals.fairShare)}',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontFamily: AppFonts.text,
-                          fontSize: 10,
+                        style: tt.labelSmall?.copyWith(
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFFB3261E),
+                          color: cs.error,
                         ),
                       ),
                     ),
@@ -125,10 +126,10 @@ class ContributionBarChart extends StatelessWidget {
                   left: barLeft + warningX,
                   top: 0,
                   bottom: 0,
-                  child: const SizedBox(
+                  child: SizedBox(
                     width: 1,
                     child: CustomPaint(
-                      painter: _DashedLinePainter(color: Color(0xFFB3261E)),
+                      painter: _DashedLinePainter(color: cs.error),
                     ),
                   ),
                 ),
@@ -136,10 +137,10 @@ class ContributionBarChart extends StatelessWidget {
                   left: barLeft + fairX,
                   top: 0,
                   bottom: 0,
-                  child: const SizedBox(
+                  child: SizedBox(
                     width: 1,
                     child: CustomPaint(
-                      painter: _DashedLinePainter(color: Color(0xFFB3261E)),
+                      painter: _DashedLinePainter(color: cs.error),
                     ),
                   ),
                 ),
@@ -157,10 +158,8 @@ class ContributionBarChart extends StatelessWidget {
                         for (var value = 0.0; value <= maxScale; value += 5)
                           Text(
                             '${value.toInt()}%',
-                            style: const TextStyle(
-                              fontFamily: AppFonts.text,
-                              fontSize: 8,
-                              color: ItsColors.inkMuted,
+                            style: tt.labelSmall?.copyWith(
+                              color: cs.onSurfaceVariant,
                             ),
                           ),
                       ],
@@ -182,11 +181,9 @@ class ContributionBarChart extends StatelessWidget {
                       bottom: 0,
                       child: Text(
                         'Batas ${percentText(totals.warning)}',
-                        style: const TextStyle(
-                          fontFamily: AppFonts.text,
-                          fontSize: 10,
+                        style: tt.labelSmall?.copyWith(
                           fontWeight: FontWeight.w500,
-                          color: ItsColors.inkMuted,
+                          color: cs.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -203,11 +200,9 @@ class ContributionBarChart extends StatelessWidget {
                       child: Text(
                         'Porsi adil ${percentText(totals.fairShare)}',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontFamily: AppFonts.text,
-                          fontSize: 10,
+                        style: tt.labelSmall?.copyWith(
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFFB3261E),
+                          color: cs.error,
                         ),
                       ),
                     ),
@@ -249,6 +244,8 @@ class _ChartRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final tt = context.textTheme;
     final values = [
       parts.tasks,
       parts.attendance,
@@ -266,11 +263,9 @@ class _ChartRow extends StatelessWidget {
                 firstNameOf(score.fullName),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: AppFonts.text,
-                  fontSize: compact ? 8 : 10,
+                style: tt.labelSmall?.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: ItsColors.ink,
+                  color: cs.onSurface,
                 ),
               ),
             ),
@@ -285,7 +280,7 @@ class _ChartRow extends StatelessWidget {
                     Container(
                       height: barHeight,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE9EBF3),
+                        color: cs.surfaceContainerHigh,
                         borderRadius: BorderRadius.circular(3),
                       ),
                     ),
@@ -305,9 +300,9 @@ class _ChartRow extends StatelessWidget {
                                                   .skip(i + 1)
                                                   .every((v) => v <= 0.001)
                                       ? null
-                                      : const Border(
+                                      : Border(
                                           right: BorderSide(
-                                            color: Colors.white,
+                                            color: cs.surface,
                                             width: 1,
                                           ),
                                         ),
@@ -328,13 +323,9 @@ class _ChartRow extends StatelessWidget {
               child: Text(
                 percentText(score.contributionPct),
                 textAlign: TextAlign.right,
-                style: TextStyle(
-                  fontFamily: AppFonts.text,
-                  fontSize: compact ? 8 : 10,
+                style: tt.labelSmall?.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: score.needsAttention
-                      ? const Color(0xFFB3261E)
-                      : ItsColors.ink,
+                  color: score.needsAttention ? cs.error : cs.onSurface,
                 ),
               ),
             ),

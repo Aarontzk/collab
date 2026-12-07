@@ -15,6 +15,7 @@ import 'package:collab/services/home_service.dart';
 import 'package:collab/utils/dates.dart';
 import 'package:collab/widgets/collab_ui.dart';
 import 'package:collab/utils/theme.dart';
+import 'package:collab/utils/theme_context.dart';
 import 'package:collab/widgets/group_dialogs.dart';
 import 'package:collab/screens/group_home_screen.dart';
 import 'package:collab/services/group_service.dart';
@@ -178,6 +179,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
   };
 
   List<Widget> _homeChildren(BuildContext context, HomeSummary s) {
+    final cs = context.colors;
     final groups = s.groups
         .where((o) => _roleFilter == null || o.group.myRole == _roleFilter)
         .toList();
@@ -187,7 +189,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
           'Tenggat terdekat',
           trailing: Pill(
             '${s.upcoming.length} tugas',
-            foreground: ItsColors.inkMuted,
+            foreground: cs.onSurfaceVariant,
           ),
         ),
         const SizedBox(height: 12),
@@ -232,19 +234,21 @@ class _DeadlineCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final t = context.text;
     final task = item.task;
     final due = task.deadline!;
     final left = due.difference(DateTime.now());
     final late = left.isNegative;
     final urgent = left < const Duration(hours: 24);
-    final dueColor = urgent ? CColors.error : ItsColors.ink;
+    final dueColor = urgent ? cs.error : cs.onSurface;
     final dueText = late
         ? 'Telat ${-left.inDays < 1 ? 'hari ini' : '${-left.inDays} hari'}'
         : formatDayTime(due);
     return SizedBox(
       width: 228,
       child: Material(
-        color: CColors.carousel,
+        color: cs.surfaceContainerLow,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
         clipBehavior: Clip.antiAlias,
         child: CustomPaint(
@@ -259,14 +263,14 @@ class _DeadlineCard extends StatelessWidget {
                 children: [
                   Text(
                     item.group.name,
-                    style: CText.caption,
+                    style: t.caption,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 8),
                   Text(
                     task.title,
-                    style: CText.cardTitle,
+                    style: t.cardTitle,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -278,7 +282,7 @@ class _DeadlineCard extends StatelessWidget {
                       IconLabel(
                         icon: late ? Icons.error_outline : Icons.schedule,
                         label: dueText,
-                        style: CText.chip,
+                        style: t.chip,
                         color: dueColor,
                       ),
                     ],
@@ -302,6 +306,7 @@ class _GroupCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.text;
     final g = overview.group;
     final course = g.courseName;
     return ElevatedPanel(
@@ -319,7 +324,7 @@ class _GroupCard extends StatelessWidget {
                   children: [
                     Text(
                       g.name,
-                      style: CText.cardTitle,
+                      style: t.cardTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -327,7 +332,7 @@ class _GroupCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         course,
-                        style: CText.label.copyWith(
+                        style: t.label.copyWith(
                           fontWeight: FontWeight.w500,
                         ),
                         maxLines: 1,
@@ -344,8 +349,8 @@ class _GroupCard extends StatelessWidget {
           const SizedBox(height: 16),
           Row(
             children: [
-              Expanded(child: Text('Progres tugas', style: CText.label)),
-              Text('${overview.progressPct}%', style: CText.percent),
+              Expanded(child: Text('Progres tugas', style: t.label)),
+              Text('${overview.progressPct}%', style: t.percent),
             ],
           ),
           const SizedBox(height: 8),
@@ -365,6 +370,8 @@ class _EmptyGroups extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colors;
+    final t = context.text;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
@@ -379,15 +386,15 @@ class _EmptyGroups extends StatelessWidget {
                 child: Stack(
                   children: [
                     Container(
-                      decoration: const BoxDecoration(
-                        color: ItsColors.blueContainer,
+                      decoration: BoxDecoration(
+                        color: cs.primaryContainer,
                         shape: BoxShape.circle,
                       ),
                       alignment: Alignment.center,
-                      child: const Icon(
+                      child: Icon(
                         Icons.group_add,
                         size: 64,
-                        color: ItsColors.blue,
+                        color: cs.primary,
                       ),
                     ),
                     Positioned(
@@ -398,7 +405,7 @@ class _EmptyGroups extends StatelessWidget {
                     Positioned(
                       right: 0,
                       top: 40,
-                      child: _dot(ItsColors.lightBlue),
+                      child: _dot(cs.secondaryFixedDim),
                     ),
                   ],
                 ),
@@ -408,14 +415,14 @@ class _EmptyGroups extends StatelessWidget {
             Text(
               'Belum ada kelompok',
               textAlign: TextAlign.center,
-              style: CText.stat.copyWith(fontSize: 20),
+              style: t.stat,
             ),
             const SizedBox(height: 8),
             Text(
               'Buat kelompok baru sebagai ketua, atau gabung pakai kode dari '
               'ketua kelompokmu.',
               textAlign: TextAlign.center,
-              style: CText.meta,
+              style: t.meta,
             ),
             const SizedBox(height: 24),
             FilledButton.icon(
