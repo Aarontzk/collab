@@ -28,14 +28,18 @@ class GivenReview {
 }
 
 class PeerReviewService {
-  /// Review yang sudah saya berikan minggu ini: revieweeId -> review.
-  Future<Map<String, GivenReview>> fetchGivenThisWeek(String groupId) async {
+  /// Review yang sudah saya berikan pada minggu yang memuat [week]:
+  /// revieweeId -> review.
+  Future<Map<String, GivenReview>> fetchGiven(
+    String groupId, {
+    DateTime? week,
+  }) async {
     final rows = await supabase
         .from('peer_reviews')
         .select('reviewee_id, score, comment')
         .eq('group_id', groupId)
         .eq('reviewer_id', currentUserId)
-        .eq('week_start', weekStartUtc(DateTime.now()));
+        .eq('week_start', weekStartUtc(week ?? DateTime.now()));
     return {
       for (final r in rows)
         r['reviewee_id'] as String: GivenReview(
@@ -44,6 +48,10 @@ class PeerReviewService {
         ),
     };
   }
+
+  /// Review yang sudah saya berikan minggu ini: revieweeId -> review.
+  Future<Map<String, GivenReview>> fetchGivenThisWeek(String groupId) =>
+      fetchGiven(groupId);
 
   Future<void> submitReview({
     required String groupId,

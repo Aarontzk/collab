@@ -69,7 +69,7 @@ class _GroupHomeScreenState extends State<GroupHomeScreen> {
           children: [
             TaskBoardScreen(group: group, members: members),
             MeetingsScreen(group: group, members: members),
-            const PeerReviewScreen(),
+            PeerReviewScreen(group: group, members: members),
           ],
         ),
       ),

@@ -31,6 +31,30 @@ String weekStartUtc(DateTime now) {
   return '${monday.year}-${_twoDigits(monday.month)}-${_twoDigits(monday.day)}';
 }
 
+/// Senin 00.00 (waktu lokal) dari minggu yang memuat [value].
+DateTime weekStartLocal(DateTime value) {
+  final day = DateTime(value.year, value.month, value.day);
+  return day.subtract(Duration(days: day.weekday - DateTime.monday));
+}
+
+/// Minggu (Minggu 23.59 waktu lokal) dari minggu yang memuat [value].
+DateTime weekEndLocal(DateTime value) {
+  final day = DateTime(value.year, value.month, value.day);
+  final sunday = day.add(Duration(days: DateTime.sunday - day.weekday));
+  return DateTime(sunday.year, sunday.month, sunday.day, 23, 59);
+}
+
+/// Nomor minggu dihitung dari [start]: minggu pertama = minggu [start].
+/// Tanggal sebelum [start] tetap dianggap minggu 1.
+int weekNumberSince(DateTime start, DateTime now) {
+  final a = DateTime.utc(start.year, start.month, start.day);
+  final b = DateTime.utc(now.year, now.month, now.day);
+  final mondayA = a.subtract(Duration(days: a.weekday - DateTime.monday));
+  final mondayB = b.subtract(Duration(days: b.weekday - DateTime.monday));
+  final weeks = mondayB.difference(mondayA).inDays ~/ 7;
+  return weeks < 0 ? 1 : weeks + 1;
+}
+
 const _weekdays = [
   'Senin',
   'Selasa',

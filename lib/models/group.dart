@@ -24,6 +24,7 @@ class Group {
     required this.lecturerCode,
     required this.myRole,
     this.courseName,
+    this.createdAt,
     this.members = const [],
   });
 
@@ -33,6 +34,9 @@ class Group {
   final String inviteCode;
   final String lecturerCode;
   final MemberRole myRole;
+
+  /// Kapan kelompok dibuat. Dipakai untuk nomor minggu review.
+  final DateTime? createdAt;
 
   /// Anggota kelompok. Kosong kalau belum dimuat (lihat [withMembers]).
   final List<Member> members;
@@ -55,6 +59,7 @@ class Group {
     inviteCode: inviteCode,
     lecturerCode: lecturerCode,
     myRole: myRole,
+    createdAt: createdAt,
     members: members,
   );
 
@@ -65,6 +70,10 @@ class Group {
     inviteCode: json['invite_code'] as String,
     lecturerCode: json['lecturer_code'] as String,
     myRole: myRole,
+    createdAt: switch (json['created_at']) {
+      final String value => DateTime.tryParse(value)?.toLocal(),
+      _ => null,
+    },
   );
 
   /// Dari query `group_members.select('role, groups(*)')`.
