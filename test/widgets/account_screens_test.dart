@@ -6,6 +6,8 @@ import 'package:collab/screens/new_password_screen.dart';
 import 'package:collab/screens/settings_screen.dart';
 import 'package:collab/screens/verify_email_screen.dart';
 import 'package:collab/utils/theme.dart';
+import 'package:collab/utils/theme_mode_controller.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 Widget _app(Widget home) => MaterialApp(theme: collabTheme, home: home);
 
@@ -115,5 +117,31 @@ void main() {
       await tester.tap(find.text('Keluar akun'));
       expect(out, isTrue);
     });
+  });
+
+  testWidgets('pengaturan Tampilan: pilih Gelap langsung dipakai', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    addTearDown(() => ThemeModeController.instance.value = ThemeMode.system);
+    await tester.pumpWidget(
+      _app(
+        Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showThemeModePicker(context),
+              child: const Text('buka'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('buka'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ikuti sistem'), findsOneWidget);
+    await tester.tap(find.text('Gelap'));
+    await tester.pumpAndSettle();
+    expect(ThemeModeController.instance.value, ThemeMode.dark);
+    expect(find.text('Ikuti sistem'), findsNothing);
   });
 }

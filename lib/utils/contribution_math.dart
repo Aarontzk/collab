@@ -83,9 +83,11 @@ ContributionParts contributionPartsOf(
 
   return ContributionParts(
     tasks: 60 * share(score.taskPoints, totals.tasks),
-    attendance: 15 * share(score.meetingsAttended.toDouble(), totals.attendance),
+    attendance:
+        15 * share(score.meetingsAttended.toDouble(), totals.attendance),
     review: 15 * share(score.peerAvg, totals.review),
-    validation: 10 * share(score.validationsGiven.toDouble(), totals.validation),
+    validation:
+        10 * share(score.validationsGiven.toDouble(), totals.validation),
   );
 }
 

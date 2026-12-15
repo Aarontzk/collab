@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:collab/utils/theme_context.dart';
 
 import 'package:collab/models/profile.dart';
 import 'package:collab/services/auth_service.dart';
@@ -146,14 +147,18 @@ class _ProfileViewState extends State<ProfileView> {
         Text(
           profile.fullName,
           textAlign: TextAlign.center,
-          style: HomeText.pageTitle,
+          style: context.homeText.pageTitle,
         ),
         if (email != null) ...[
           const SizedBox(height: 4),
-          Text(email, textAlign: TextAlign.center, style: HomeText.supporting),
+          Text(
+            email,
+            textAlign: TextAlign.center,
+            style: context.homeText.supporting,
+          ),
         ],
         const SizedBox(height: 32),
-        Text('Data diri', style: HomeText.section),
+        Text('Data diri', style: context.homeText.section),
         const SizedBox(height: 16),
         Form(
           key: _form,
@@ -194,11 +199,11 @@ class _ProfileViewState extends State<ProfileView> {
         const Divider(),
         ListTile(
           contentPadding: EdgeInsets.zero,
-          textColor: CColors.error,
-          leading: const IconBadge(
+          textColor: context.colors.error,
+          leading: IconBadge(
             Icons.logout,
-            background: CColors.errorContainer,
-            color: CColors.error,
+            background: context.colors.errorContainer,
+            color: context.colors.error,
           ),
           title: const Text('Keluar akun'),
           onTap: widget.onSignOut,

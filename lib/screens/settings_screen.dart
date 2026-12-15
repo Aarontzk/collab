@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:collab/utils/theme_context.dart';
+import 'package:collab/utils/theme_mode_controller.dart';
 
 import 'package:collab/models/profile.dart';
 import 'package:collab/screens/new_password_screen.dart';
@@ -125,6 +127,12 @@ class _SettingsViewState extends State<SettingsView> {
       ),
     ),
     _Entry(
+      Icons.dark_mode_outlined,
+      'Tampilan',
+      'Mode terang, gelap, atau ikuti sistem',
+      showThemeModePicker,
+    ),
+    _Entry(
       Icons.info_outline,
       'Tentang Collab',
       'Versi aplikasi, lisensi',
@@ -210,12 +218,12 @@ class _SettingsViewState extends State<SettingsView> {
         const Divider(height: 32),
         ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 32),
-          textColor: CColors.error,
-          leading: const IconBadge(
+          textColor: context.colors.error,
+          leading: IconBadge(
             Icons.logout,
             size: 48,
-            background: CColors.errorContainer,
-            color: CColors.error,
+            background: context.colors.errorContainer,
+            color: context.colors.error,
           ),
           title: const Text('Keluar akun'),
           onTap: widget.onSignOut,
@@ -223,4 +231,32 @@ class _SettingsViewState extends State<SettingsView> {
       ],
     );
   }
+}
+
+/// Dialog pilihan mode terang/gelap. Pilihan langsung dipakai dan disimpan.
+Future<void> showThemeModePicker(BuildContext context) async {
+  final controller = ThemeModeController.instance;
+  final picked = await showDialog<ThemeMode>(
+    context: context,
+    builder: (context) => SimpleDialog(
+      title: const Text('Tampilan'),
+      children: [
+        RadioGroup<ThemeMode>(
+          groupValue: controller.value,
+          onChanged: (mode) => Navigator.of(context).pop(mode),
+          child: Column(
+            children: [
+              for (final mode in ThemeMode.values)
+                RadioListTile<ThemeMode>(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                  value: mode,
+                  title: Text(mode.label),
+                ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+  if (picked != null) await controller.select(picked);
 }

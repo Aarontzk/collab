@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:collab/widgets/collab_ui.dart';
+import 'package:collab/utils/theme_context.dart';
 import 'package:collab/widgets/auth_buttons.dart';
 import 'package:collab/widgets/brand_lockup.dart';
 import 'package:collab/widgets/common_widgets.dart';
@@ -114,7 +114,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 : 'Sembunyikan password',
                             icon: Text(
                               _hidePassword ? 'Lihat' : 'Tutup',
-                              style: CText.label,
+                              style: context.text.label,
                             ),
                             onPressed: () =>
                                 setState(() => _hidePassword = !_hidePassword),

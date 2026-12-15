@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:collab/utils/theme.dart';
+import 'package:collab/utils/theme_mode_controller.dart';
 import 'package:collab/screens/auth_gate.dart';
 import 'package:collab/screens/welcome_screen.dart';
 
@@ -9,12 +10,17 @@ class CollabApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Collab',
-      debugShowCheckedModeBanner: false,
-      theme: collabTheme,
-      scrollBehavior: const CollabScrollBehavior(),
-      home: const WelcomeScreen(next: AuthGate()),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: ThemeModeController.instance,
+      builder: (context, mode, _) => MaterialApp(
+        title: 'Collab',
+        debugShowCheckedModeBanner: false,
+        theme: collabTheme,
+        darkTheme: collabDarkTheme,
+        themeMode: mode,
+        scrollBehavior: const CollabScrollBehavior(),
+        home: const WelcomeScreen(next: AuthGate()),
+      ),
     );
   }
 }
@@ -28,6 +34,7 @@ class MissingEnvApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: collabTheme,
+      darkTheme: collabDarkTheme,
       home: const Scaffold(
         body: Center(
           child: Padding(

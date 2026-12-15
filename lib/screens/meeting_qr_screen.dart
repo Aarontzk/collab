@@ -3,6 +3,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:collab/utils/app_roles.dart';
+import 'package:collab/utils/theme_context.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import 'package:collab/utils/dates.dart';
@@ -129,14 +131,10 @@ class _MeetingQrScreenState extends State<MeetingQrScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ItsColors.surfaceLow,
+      backgroundColor: context.colors.canvas,
       appBar: AppBar(
-        backgroundColor: ItsColors.surfaceLow,
-        title: Text(
-          widget.title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
+        backgroundColor: context.colors.canvas,
+        title: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
@@ -146,11 +144,11 @@ class _MeetingQrScreenState extends State<MeetingQrScreen> {
             label: _meetingTime(widget.startsAt),
             size: 18,
             gap: 8,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: AppFonts.text,
               fontSize: 14,
               fontWeight: FontWeight.w500,
-              color: ItsColors.inkMuted,
+              color: context.colors.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: 16),
@@ -180,9 +178,9 @@ class _MeetingQrScreenState extends State<MeetingQrScreen> {
         ],
       ),
       bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(top: BorderSide(color: ItsColors.border)),
+        decoration: BoxDecoration(
+          color: context.colors.card,
+          border: Border(top: BorderSide(color: context.colors.hairline)),
         ),
         child: SafeArea(
           top: false,
@@ -244,7 +242,11 @@ class _QrCard extends StatelessWidget {
       qr = QrImageView(
         data: t,
         size: 240,
-        padding: EdgeInsets.zero,
+        // QR selalu hitam di atas putih supaya tetap terbaca kamera; di mode
+        // gelap diberi tepi putih (quiet zone).
+        padding: Theme.of(context).brightness == Brightness.dark
+            ? const EdgeInsets.all(12)
+            : EdgeInsets.zero,
         backgroundColor: Colors.white,
       );
     } else if (error != null) {
@@ -266,23 +268,23 @@ class _QrCard extends StatelessWidget {
           const SizedBox(height: 16),
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'QR berganti otomatis',
                   style: TextStyle(
                     fontFamily: AppFonts.text,
                     fontSize: 13,
-                    color: ItsColors.inkMuted,
+                    color: context.colors.onSurfaceVariant,
                   ),
                 ),
               ),
               Text(
                 t == null ? '-' : '$secondsLeft dtk',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: AppFonts.text,
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: ItsColors.blue,
+                  color: context.colors.primary,
                   fontFeatures: [FontFeature.tabularFigures()],
                 ),
               ),
@@ -294,8 +296,8 @@ class _QrCard extends StatelessWidget {
             child: LinearProgressIndicator(
               value: t == null || total == 0 ? 0 : secondsLeft / total,
               minHeight: 6,
-              color: ItsColors.blue,
-              backgroundColor: ItsColors.border,
+              color: context.colors.primary,
+              backgroundColor: context.colors.hairline,
             ),
           ),
         ],
@@ -329,7 +331,7 @@ class _AttendanceCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.colors.card,
         borderRadius: BorderRadius.circular(AppShape.large),
       ),
       child: Column(
@@ -337,14 +339,14 @@ class _AttendanceCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Kehadiran',
                   style: TextStyle(
                     fontFamily: AppFonts.text,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: ItsColors.ink,
+                    color: context.colors.onSurface,
                   ),
                 ),
               ),
@@ -355,16 +357,16 @@ class _AttendanceCard extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: ItsColors.skyContainer,
+                    color: context.colors.secondaryContainer,
                     borderRadius: BorderRadius.circular(100),
                   ),
                   child: Text(
                     '$present / ${entries.length} hadir',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: AppFonts.text,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: ItsColors.onSkyContainer,
+                      color: context.colors.onSecondaryContainer,
                     ),
                   ),
                 ),
@@ -374,7 +376,7 @@ class _AttendanceCard extends StatelessWidget {
           if (note != null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Text(note!, style: CText.meta),
+              child: Text(note!, style: context.text.meta),
             )
           else
             for (final e in sorted) _AttendanceRow(e),
@@ -399,7 +401,9 @@ class _AttendanceRow extends StatelessWidget {
           Icon(
             at != null ? Icons.check_circle : Icons.radio_button_unchecked,
             size: 20,
-            color: at != null ? ItsColors.blue : CColors.outline,
+            color: at != null
+                ? context.colors.primary
+                : context.colors.outlineVariant,
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -411,7 +415,9 @@ class _AttendanceRow extends StatelessWidget {
                 fontFamily: AppFonts.text,
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
-                color: at != null ? ItsColors.ink : ItsColors.inkMuted,
+                color: at != null
+                    ? context.colors.onSurface
+                    : context.colors.onSurfaceVariant,
               ),
             ),
           ),
@@ -421,7 +427,9 @@ class _AttendanceRow extends StatelessWidget {
             style: TextStyle(
               fontFamily: AppFonts.text,
               fontSize: 12,
-              color: at != null ? ItsColors.inkMuted : CColors.error,
+              color: at != null
+                  ? context.colors.onSurfaceVariant
+                  : context.colors.error,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:collab/utils/app_roles.dart';
 
 import 'package:collab/models/contribution.dart';
 import 'package:collab/models/group.dart';
@@ -91,10 +92,8 @@ class _DetailKontribusiKelompokScreenState
   Future<void> _showFormula() => showCollabSheet<void>(
     context,
     scrollable: true,
-    builder: (_) => _FormulaSheet(
-      memberCount: _memberCount,
-      fairShare: _fairShare,
-    ),
+    builder: (_) =>
+        _FormulaSheet(memberCount: _memberCount, fairShare: _fairShare),
   );
 
   void _openMember(ContributionScore score) {
@@ -179,9 +178,7 @@ class _DetailKontribusiKelompokScreenState
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                textStyle: tt.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+                textStyle: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
               ),
               child: const Text('Cara Menghitung Skor'),
             ),
@@ -256,7 +253,7 @@ class _FairShareCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: cs.surfaceContainerHigh),
+        border: Border.all(color: cs.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -324,15 +321,11 @@ class _FairShareCard extends StatelessWidget {
           ),
           if (attentionCount > 0) ...[
             const SizedBox(height: 12),
-            Divider(height: 1, color: cs.surfaceContainerHigh),
+            Divider(height: 1, color: cs.hairline),
             const SizedBox(height: 10),
             Row(
               children: [
-                Icon(
-                  Icons.warning_amber_rounded,
-                  size: 17,
-                  color: cs.error,
-                ),
+                Icon(Icons.warning_amber_rounded, size: 17, color: cs.error),
                 const SizedBox(width: 6),
                 Text(
                   '$attentionCount anggota perlu perhatian',
@@ -419,11 +412,7 @@ class _Segment extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (active) ...[
-                  Icon(
-                    Icons.check,
-                    size: 18,
-                    color: cs.onSecondaryContainer,
-                  ),
+                  Icon(Icons.check, size: 18, color: cs.onSecondaryContainer),
                   const SizedBox(width: 6),
                 ],
                 Text(
@@ -462,7 +451,7 @@ class _ChartCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: cs.surfaceContainerHigh),
+        border: Border.all(color: cs.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -516,10 +505,7 @@ class _LegendDot extends StatelessWidget {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 5),
-        Text(
-          label,
-          style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
-        ),
+        Text(label, style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
       ],
     );
   }
@@ -548,7 +534,7 @@ class _MemberListCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: cs.surfaceContainerHigh),
+        border: Border.all(color: cs.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -737,9 +723,7 @@ class _CompositionTab extends StatelessWidget {
     ];
     final colors = [
       for (var i = 0; i < scores.length; i++)
-        scores[i].needsAttention
-            ? cs.error
-            : palette[i % palette.length],
+        scores[i].needsAttention ? cs.error : palette[i % palette.length],
     ];
 
     return Column(
@@ -749,7 +733,7 @@ class _CompositionTab extends StatelessWidget {
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: cs.surfaceContainerHigh),
+            border: Border.all(color: cs.hairline),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -906,7 +890,7 @@ class _LabelMeaningCard extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: cs.surfaceContainerHigh),
+        border: Border.all(color: cs.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -924,19 +908,19 @@ class _LabelMeaningCard extends StatelessWidget {
             rule: '≥ 1,25 × porsi adil',
             range: '≥ ${percentText(high)}',
           ),
-          Divider(height: 1, color: cs.surfaceContainerHigh),
+          Divider(height: 1, color: cs.hairline),
           _LabelMeaningRow(
             title: 'Seimbang',
             rule: '0,9 sampai < 1,25 × porsi adil',
             range: '${percentText(balanced)}–${percentText(high - 0.1)}',
           ),
-          Divider(height: 1, color: cs.surfaceContainerHigh),
+          Divider(height: 1, color: cs.hairline),
           _LabelMeaningRow(
             title: 'Di bawah rata-rata',
             rule: '0,5 sampai < 0,9 × porsi adil',
             range: '${percentText(warning)}–${percentText(balanced - 0.1)}',
           ),
-          Divider(height: 1, color: cs.surfaceContainerHigh),
+          Divider(height: 1, color: cs.hairline),
           _LabelMeaningRow(
             title: 'Perlu perhatian',
             rule: '< 0,5 × porsi adil',
@@ -1224,9 +1208,7 @@ class _WeightRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       decoration: BoxDecoration(
-        border: first
-            ? null
-            : Border(top: BorderSide(color: cs.surfaceContainerHigh)),
+        border: first ? null : Border(top: BorderSide(color: cs.hairline)),
       ),
       child: Row(
         children: [

@@ -1,60 +1,58 @@
 import 'package:flutter/material.dart';
 
-import 'package:collab/utils/theme.dart';
 import 'package:collab/utils/theme_context.dart';
 
 /// Tipografi kit M3 untuk beranda, diturunkan dari textTheme & colorScheme.
-abstract final class HomeText {
-  static ColorScheme get _cs => collabTheme.colorScheme;
-  static TextTheme get _tt => collabTheme.textTheme;
+class HomeText {
+  HomeText(ThemeData theme) : _cs = theme.colorScheme, _tt = theme.textTheme;
+
+  final ColorScheme _cs;
+  final TextTheme _tt;
 
   /// Judul halaman besar.
-  static TextStyle get pageTitle =>
-      (_tt.titleLarge ?? const TextStyle()).copyWith(
-        fontWeight: FontWeight.w700,
-        color: _cs.onSurface,
-      );
+  TextStyle get pageTitle => (_tt.titleLarge ?? const TextStyle()).copyWith(
+    fontWeight: FontWeight.w700,
+    color: _cs.onSurface,
+  );
 
   /// Judul section.
-  static TextStyle get section =>
-      (_tt.titleMedium ?? const TextStyle()).copyWith(
-        fontWeight: FontWeight.w700,
-        color: _cs.onSurface,
-      );
+  TextStyle get section => (_tt.titleMedium ?? const TextStyle()).copyWith(
+    fontWeight: FontWeight.w700,
+    color: _cs.onSurface,
+  );
 
-  static TextStyle get headline =>
+  TextStyle get headline =>
       (_tt.bodyLarge ?? const TextStyle()).copyWith(color: _cs.onSurface);
 
-  static TextStyle get supporting =>
-      (_tt.bodyMedium ?? const TextStyle()).copyWith(
-        color: _cs.onSurfaceVariant,
-      );
+  TextStyle get supporting => (_tt.bodyMedium ?? const TextStyle()).copyWith(
+    color: _cs.onSurfaceVariant,
+  );
 
   /// Judul kartu (nama kelompok, angka utama).
-  static TextStyle get cardTitle =>
-      (_tt.titleSmall ?? const TextStyle()).copyWith(
-        fontWeight: FontWeight.w700,
-        color: _cs.onSurface,
-      );
+  TextStyle get cardTitle => (_tt.titleSmall ?? const TextStyle()).copyWith(
+    fontWeight: FontWeight.w700,
+    color: _cs.onSurface,
+  );
 
   /// Teks keterangan kecil.
-  static TextStyle get meta =>
-      (_tt.bodySmall ?? const TextStyle()).copyWith(
-        color: _cs.onSurfaceVariant,
-      );
+  TextStyle get meta => (_tt.bodySmall ?? const TextStyle()).copyWith(
+    color: _cs.onSurfaceVariant,
+  );
 
   /// Label pill/chip.
-  static TextStyle get label =>
-      (_tt.labelMedium ?? const TextStyle()).copyWith(
-        fontWeight: FontWeight.w500,
-        color: _cs.onSurfaceVariant,
-      );
+  TextStyle get label => (_tt.labelMedium ?? const TextStyle()).copyWith(
+    fontWeight: FontWeight.w500,
+    color: _cs.onSurfaceVariant,
+  );
 
-  static TextStyle get trailing =>
-      (_tt.labelMedium ?? const TextStyle()).copyWith(
-        fontWeight: FontWeight.w500,
-        color: _cs.onSurfaceVariant,
-      );
+  TextStyle get trailing => (_tt.labelMedium ?? const TextStyle()).copyWith(
+    fontWeight: FontWeight.w500,
+    color: _cs.onSurfaceVariant,
+  );
+}
+
+extension HomeTextContext on BuildContext {
+  HomeText get homeText => HomeText(Theme.of(this));
 }
 
 /// Judul section seperti contoh kit: teks saja, tanpa kalimat penjelas.

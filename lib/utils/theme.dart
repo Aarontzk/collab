@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+import 'package:collab/utils/app_roles.dart';
 import 'package:collab/utils/material_theme.dart';
 
 /// Palet app. Peran warnanya diambil dari Material Theme Builder
@@ -43,10 +44,11 @@ abstract final class AppShape {
 }
 
 /// Skema warna dari Material Theme Builder (lihat material_theme.dart).
-final _colorScheme = MaterialTheme.lightScheme().copyWith(
+final _lightScheme = MaterialTheme.lightScheme().copyWith(
   // Latar app tetap putih bersih seperti di Figma.
   surface: Colors.white,
 );
+final _darkScheme = MaterialTheme.darkScheme();
 
 /// Nama font family yang didaftarkan di pubspec.yaml (file di assets/fonts/).
 abstract final class AppFonts {
@@ -60,11 +62,12 @@ abstract final class AppFonts {
   static const component = 'Roboto';
 }
 
-final _baseTextTheme = ThemeData(useMaterial3: true).textTheme.apply(
-  fontFamily: AppFonts.text,
-  bodyColor: ItsColors.ink,
-  displayColor: ItsColors.ink,
-);
+TextTheme _baseTextTheme(ColorScheme cs) =>
+    ThemeData(useMaterial3: true, brightness: cs.brightness).textTheme.apply(
+      fontFamily: AppFonts.text,
+      bodyColor: cs.onSurface,
+      displayColor: cs.onSurface,
+    );
 
 /// Tracking ikut ukuran (gaya Apple): judul besar dirapatkan -2%,
 /// teks sedang 0, teks kecil sedikit dilonggarkan.
@@ -79,25 +82,22 @@ TextStyle? _tracked(TextStyle? style) {
 }
 
 /// Judul pakai Plus Jakarta Sans, gaya body* pakai Poppins.
-final _textTheme = _baseTextTheme.copyWith(
-  displayLarge: _tracked(_baseTextTheme.displayLarge),
-  displayMedium: _tracked(_baseTextTheme.displayMedium),
-  displaySmall: _tracked(_baseTextTheme.displaySmall),
-  headlineLarge: _tracked(_baseTextTheme.headlineLarge),
-  headlineMedium: _tracked(_baseTextTheme.headlineMedium),
-  headlineSmall: _tracked(_baseTextTheme.headlineSmall),
-  titleLarge: _tracked(_baseTextTheme.titleLarge),
-  titleMedium: _tracked(_baseTextTheme.titleMedium),
-  bodyLarge: _tracked(
-    _baseTextTheme.bodyLarge?.copyWith(fontFamily: AppFonts.body),
-  ),
-  bodyMedium: _tracked(
-    _baseTextTheme.bodyMedium?.copyWith(fontFamily: AppFonts.body),
-  ),
-  bodySmall: _tracked(
-    _baseTextTheme.bodySmall?.copyWith(fontFamily: AppFonts.body),
-  ),
-);
+TextTheme _textThemeFor(ColorScheme cs) {
+  final base = _baseTextTheme(cs);
+  return base.copyWith(
+    displayLarge: _tracked(base.displayLarge),
+    displayMedium: _tracked(base.displayMedium),
+    displaySmall: _tracked(base.displaySmall),
+    headlineLarge: _tracked(base.headlineLarge),
+    headlineMedium: _tracked(base.headlineMedium),
+    headlineSmall: _tracked(base.headlineSmall),
+    titleLarge: _tracked(base.titleLarge),
+    titleMedium: _tracked(base.titleMedium),
+    bodyLarge: _tracked(base.bodyLarge?.copyWith(fontFamily: AppFonts.body)),
+    bodyMedium: _tracked(base.bodyMedium?.copyWith(fontFamily: AppFonts.body)),
+    bodySmall: _tracked(base.bodySmall?.copyWith(fontFamily: AppFonts.body)),
+  );
+}
 
 RoundedRectangleBorder _rounded(double radius, {BorderSide? side}) =>
     RoundedRectangleBorder(
@@ -124,161 +124,161 @@ const _buttonText = TextStyle(
 const _buttonSize = Size(64, 40);
 const _buttonPadding = EdgeInsets.symmetric(horizontal: 16);
 
-final collabTheme = ThemeData(
-  useMaterial3: true,
-  colorScheme: _colorScheme,
-  textTheme: _textTheme.copyWith(
-    headlineLarge: _textTheme.headlineLarge?.copyWith(
-      fontWeight: FontWeight.w800,
+/// Tema terang dan gelap app, dibangun dari skema warna yang sama.
+final collabTheme = _buildTheme(_lightScheme);
+final collabDarkTheme = _buildTheme(_darkScheme);
+
+ThemeData _buildTheme(ColorScheme cs) {
+  final text = _textThemeFor(cs);
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: cs,
+    textTheme: text.copyWith(
+      headlineLarge: text.headlineLarge?.copyWith(fontWeight: FontWeight.w800),
+      headlineSmall: text.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+      titleLarge: text.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+      titleMedium: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
     ),
-    headlineSmall: _textTheme.headlineSmall?.copyWith(
-      fontWeight: FontWeight.w700,
+    scaffoldBackgroundColor: cs.surface,
+    // Transisi halaman gaya iOS di semua platform: masuk dari kanan, keluar
+    // ke kanan lewat jalur yang sama, dan bisa diseret balik dari tepi kiri
+    // (gerakan ikut jari dan kecepatannya, bisa dibatalkan di tengah jalan).
+    pageTransitionsTheme: PageTransitionsTheme(
+      builders: {
+        for (final platform in TargetPlatform.values)
+          platform: CupertinoPageTransitionsBuilder(),
+      },
     ),
-    titleLarge: _textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-    titleMedium: _textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-  ),
-  scaffoldBackgroundColor: ItsColors.background,
-  // Transisi halaman gaya iOS di semua platform: masuk dari kanan, keluar
-  // ke kanan lewat jalur yang sama, dan bisa diseret balik dari tepi kiri
-  // (gerakan ikut jari dan kecepatannya, bisa dibatalkan di tengah jalan).
-  pageTransitionsTheme: PageTransitionsTheme(
-    builders: {
-      for (final platform in TargetPlatform.values)
-        platform: CupertinoPageTransitionsBuilder(),
-    },
-  ),
-  appBarTheme: AppBarTheme(
-    backgroundColor: ItsColors.background,
-    foregroundColor: ItsColors.ink,
-    surfaceTintColor: Colors.transparent,
-    scrolledUnderElevation: 0,
-    centerTitle: false,
-    titleTextStyle: _textTheme.titleLarge?.copyWith(
-      fontSize: 17,
-      fontWeight: FontWeight.w800,
-      color: ItsColors.blue,
-    ),
-  ),
-  // Outlined card M3: putih, garis tipis, radius Large.
-  cardTheme: CardThemeData(
-    color: Colors.white,
-    elevation: 0,
-    margin: EdgeInsets.zero,
-    shape: _rounded(
-      AppShape.large,
-      side: const BorderSide(color: ItsColors.border),
-    ),
-  ),
-  // Tombol = komponen Button / Button - outline / Button - text ITS
-  // (Type=Round, Size=Small). Ikuti Figma, jangan diubah sendiri.
-  filledButtonTheme: FilledButtonThemeData(
-    style: FilledButton.styleFrom(
-      minimumSize: _buttonSize,
-      padding: _buttonPadding,
-      shape: const StadiumBorder(),
-      backgroundColor: ItsColors.blue,
-      foregroundColor: Colors.white,
-      iconSize: 20,
-      textStyle: _buttonText,
-    ),
-  ),
-  outlinedButtonTheme: OutlinedButtonThemeData(
-    style: OutlinedButton.styleFrom(
-      minimumSize: _buttonSize,
-      padding: _buttonPadding,
-      shape: const StadiumBorder(),
-      foregroundColor: ItsColors.inkMuted,
-      iconColor: ItsColors.inkMuted,
-      iconSize: 20,
-      side: const BorderSide(color: Color(0xFFC4C6D0)),
-      textStyle: _buttonText,
-    ),
-  ),
-  textButtonTheme: TextButtonThemeData(
-    style: TextButton.styleFrom(
-      minimumSize: _buttonSize,
-      padding: _buttonPadding,
-      shape: const StadiumBorder(),
-      foregroundColor: ItsColors.blue,
-      iconSize: 20,
-      textStyle: _buttonText,
-    ),
-  ),
-  // FAB "Tertiary container" dari komponen FAB ITS: kuning muda + isi gelap.
-  floatingActionButtonTheme: FloatingActionButtonThemeData(
-    backgroundColor: ItsColors.yellowContainer,
-    foregroundColor: ItsColors.onYellowContainer,
-    elevation: 3,
-    shape: _rounded(AppShape.large),
-    extendedTextStyle: _buttonText,
-  ),
-  inputDecorationTheme: InputDecorationTheme(
-    filled: true,
-    fillColor: Colors.white,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-    border: _inputBorder(const Color(0xFFC4C6D0)),
-    enabledBorder: _inputBorder(const Color(0xFFC4C6D0)),
-    focusedBorder: _inputBorder(ItsColors.blue, 2),
-  ),
-  dropdownMenuTheme: DropdownMenuThemeData(
-    menuStyle: MenuStyle(
-      backgroundColor: const WidgetStatePropertyAll(Colors.white),
-      shape: WidgetStatePropertyAll(_rounded(AppShape.extraSmall)),
-    ),
-  ),
-  navigationBarTheme: NavigationBarThemeData(
-    backgroundColor: ItsColors.surfaceLow,
-    surfaceTintColor: Colors.transparent,
-    indicatorColor: ItsColors.skyContainer,
-    elevation: 0,
-    height: 80,
-    // Sama dengan Collab/Navigation bar di Figma: ikon garis abu tua,
-    // label Plus Jakarta Sans SemiBold 12 (aktif lebih gelap).
-    iconTheme: const WidgetStatePropertyAll(
-      IconThemeData(color: Color(0xFF49454F), size: 24),
-    ),
-    labelTextStyle: WidgetStateProperty.resolveWith(
-      (states) => TextStyle(
-        fontFamily: AppFonts.text,
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
-        color: states.contains(WidgetState.selected)
-            ? ItsColors.ink
-            : ItsColors.inkMuted,
+    appBarTheme: AppBarTheme(
+      backgroundColor: cs.surface,
+      foregroundColor: cs.onSurface,
+      surfaceTintColor: Colors.transparent,
+      scrolledUnderElevation: 0,
+      centerTitle: false,
+      titleTextStyle: text.titleLarge?.copyWith(
+        fontSize: 17,
+        fontWeight: FontWeight.w800,
+        color: cs.primary,
       ),
     ),
-  ),
-  chipTheme: ChipThemeData(
-    shape: _rounded(AppShape.small),
-    side: const BorderSide(color: Color(0xFFC4C6D0)),
-    selectedColor: ItsColors.skyContainer,
-  ),
-  segmentedButtonTheme: SegmentedButtonThemeData(
-    style: SegmentedButton.styleFrom(
-      selectedBackgroundColor: ItsColors.skyContainer,
-      selectedForegroundColor: ItsColors.onSkyContainer,
+    // Outlined card M3: putih, garis tipis, radius Large.
+    cardTheme: CardThemeData(
+      color: cs.card,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: _rounded(AppShape.large, side: BorderSide(color: cs.hairline)),
     ),
-  ),
-  listTileTheme: ListTileThemeData(shape: _rounded(AppShape.medium)),
-  dividerTheme: const DividerThemeData(color: ItsColors.border, space: 1),
-  snackBarTheme: SnackBarThemeData(
-    behavior: SnackBarBehavior.floating,
-    backgroundColor: ItsColors.inverseSurface,
-    shape: _rounded(AppShape.extraSmall),
-  ),
-  bottomSheetTheme: const BottomSheetThemeData(
-    backgroundColor: Colors.white,
-    surfaceTintColor: Colors.transparent,
-    showDragHandle: true,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(
-        top: Radius.circular(AppShape.extraLarge),
+    // Tombol = komponen Button / Button - outline / Button - text ITS
+    // (Type=Round, Size=Small). Ikuti Figma, jangan diubah sendiri.
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        minimumSize: _buttonSize,
+        padding: _buttonPadding,
+        shape: const StadiumBorder(),
+        backgroundColor: cs.primary,
+        foregroundColor: cs.onPrimary,
+        iconSize: 20,
+        textStyle: _buttonText,
       ),
     ),
-  ),
-  dialogTheme: DialogThemeData(
-    backgroundColor: Colors.white,
-    surfaceTintColor: Colors.transparent,
-    shape: _rounded(AppShape.extraLarge),
-  ),
-);
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: _buttonSize,
+        padding: _buttonPadding,
+        shape: const StadiumBorder(),
+        foregroundColor: cs.onSurfaceVariant,
+        iconColor: cs.onSurfaceVariant,
+        iconSize: 20,
+        side: BorderSide(color: cs.outlineVariant),
+        textStyle: _buttonText,
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        minimumSize: _buttonSize,
+        padding: _buttonPadding,
+        shape: const StadiumBorder(),
+        foregroundColor: cs.primary,
+        iconSize: 20,
+        textStyle: _buttonText,
+      ),
+    ),
+    // FAB "Tertiary container" dari komponen FAB ITS: kuning muda + isi gelap.
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: cs.tertiaryContainer,
+      foregroundColor: cs.onTertiaryContainer,
+      elevation: 3,
+      shape: _rounded(AppShape.large),
+      extendedTextStyle: _buttonText,
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: cs.card,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      border: _inputBorder(cs.outlineVariant),
+      enabledBorder: _inputBorder(cs.outlineVariant),
+      focusedBorder: _inputBorder(cs.primary, 2),
+    ),
+    dropdownMenuTheme: DropdownMenuThemeData(
+      menuStyle: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(cs.card),
+        shape: WidgetStatePropertyAll(_rounded(AppShape.extraSmall)),
+      ),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: cs.surfaceContainerLow,
+      surfaceTintColor: Colors.transparent,
+      indicatorColor: cs.secondaryContainer,
+      elevation: 0,
+      height: 80,
+      // Sama dengan Collab/Navigation bar di Figma: ikon garis abu tua,
+      // label Plus Jakarta Sans SemiBold 12 (aktif lebih gelap).
+      iconTheme: WidgetStatePropertyAll(
+        IconThemeData(color: cs.onSurfaceVariant, size: 24),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => TextStyle(
+          fontFamily: AppFonts.text,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: states.contains(WidgetState.selected)
+              ? cs.onSurface
+              : cs.onSurfaceVariant,
+        ),
+      ),
+    ),
+    chipTheme: ChipThemeData(
+      shape: _rounded(AppShape.small),
+      side: BorderSide(color: cs.outlineVariant),
+      selectedColor: cs.secondaryContainer,
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: SegmentedButton.styleFrom(
+        selectedBackgroundColor: cs.secondaryContainer,
+        selectedForegroundColor: cs.onSecondaryContainer,
+      ),
+    ),
+    listTileTheme: ListTileThemeData(shape: _rounded(AppShape.medium)),
+    dividerTheme: DividerThemeData(color: cs.hairline, space: 1),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: cs.inverseSurface,
+      shape: _rounded(AppShape.extraSmall),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: cs.card,
+      surfaceTintColor: Colors.transparent,
+      showDragHandle: true,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppShape.extraLarge),
+        ),
+      ),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: cs.card,
+      surfaceTintColor: Colors.transparent,
+      shape: _rounded(AppShape.extraLarge),
+    ),
+  );
+}

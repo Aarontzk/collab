@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:collab/utils/theme_context.dart';
 
 import 'package:collab/models/group.dart';
 import 'package:collab/models/task.dart';
@@ -10,7 +11,6 @@ import 'package:collab/services/task_detail_service.dart';
 import 'package:collab/services/task_service.dart';
 import 'package:collab/utils/dates.dart';
 import 'package:collab/utils/errors.dart';
-import 'package:collab/utils/theme.dart';
 import 'package:collab/widgets/collab_ui.dart';
 import 'package:collab/widgets/common_widgets.dart';
 
@@ -144,7 +144,7 @@ class _TaskBoardScreenState extends State<TaskBoardScreen> {
                         'Tidak ada tugas yang perlu divalidasi.',
                     },
                     textAlign: TextAlign.center,
-                    style: CText.meta,
+                    style: context.text.meta,
                   ),
                 )
               else
@@ -242,21 +242,21 @@ class _Stats extends StatelessWidget {
               children: [
                 _StatCard(
                   icon: Icons.checklist,
-                  tint: ItsColors.blueContainer,
+                  tint: context.colors.primaryContainer,
                   value: '$mine',
                   label: 'Tugasku',
                 ),
                 const SizedBox(width: 8),
                 _StatCard(
                   icon: Icons.check_box_outlined,
-                  tint: ItsColors.blueContainer,
+                  tint: context.colors.primaryContainer,
                   value: '$waiting',
                   label: 'Perlu Dicek',
                 ),
                 const SizedBox(width: 8),
                 _StatCard(
                   icon: Icons.groups_outlined,
-                  tint: ItsColors.blueContainer,
+                  tint: context.colors.primaryContainer,
                   value: next == null
                       ? '–'
                       : formatDayTime(next.startsAt).split(',').first,
@@ -294,13 +294,13 @@ class _StatCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 20, color: CColors.icon),
+            Icon(icon, size: 20, color: context.colors.onSurfaceVariant),
             const SizedBox(height: 12),
-            Text(value, style: CText.stat),
+            Text(value, style: context.text.stat),
             const SizedBox(height: 4),
             Text(
               label,
-              style: CText.caption,
+              style: context.text.caption,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

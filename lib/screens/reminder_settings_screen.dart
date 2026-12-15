@@ -58,7 +58,7 @@ class ReminderSettingsView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.only(bottom: 32),
       children: [
-        _section('Notifikasi aktif'),
+        _section(context, 'Notifikasi aktif'),
         CheckboxListTile(
           title: const Text('Pengingat deadline'),
           subtitle: const Text('Tugas yang kamu pegang'),
@@ -72,7 +72,7 @@ class ReminderSettingsView extends StatelessWidget {
           onChanged: (v) => onChanged(prefs.copyWith(statusOn: v)),
         ),
         const Divider(height: 32),
-        _section('Ingatkan deadline'),
+        _section(context, 'Ingatkan deadline'),
         for (final lead in ReminderLead.values)
           CheckboxListTile(
             title: Text(lead.label),
@@ -93,11 +93,11 @@ class ReminderSettingsView extends StatelessWidget {
     );
   }
 
-  Widget _section(String title) => Padding(
+  Widget _section(BuildContext context, String title) => Padding(
     padding: const EdgeInsets.fromLTRB(20, 20, 20, 4),
     child: Text(
       title,
-      style: HomeText.headline.copyWith(fontWeight: FontWeight.w600),
+      style: context.homeText.headline.copyWith(fontWeight: FontWeight.w600),
     ),
   );
 }

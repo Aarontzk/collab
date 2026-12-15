@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:collab/utils/theme_context.dart';
 
 import 'package:collab/utils/app_assets.dart';
-import 'package:collab/utils/theme.dart';
 
 /// Logo + tulisan "Collab" berdampingan, seperti brand sheet.
 class BrandLockup extends StatelessWidget {
@@ -23,7 +23,7 @@ class BrandLockup extends StatelessWidget {
             fontSize: size * 0.8,
             height: 1,
             fontWeight: FontWeight.w800,
-            color: ItsColors.blue,
+            color: context.colors.primary,
             letterSpacing: -0.5,
           ),
         ),

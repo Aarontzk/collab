@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:collab/widgets/member_avatar.dart';
 import 'package:flutter/services.dart';
 
+import 'package:collab/utils/app_roles.dart';
 import 'package:collab/utils/theme_context.dart';
 import 'package:collab/widgets/collab_ui.dart';
 import 'package:collab/widgets/common_widgets.dart';
@@ -333,10 +334,7 @@ class _DangerButton extends StatelessWidget {
               const SizedBox(width: 12),
               Text(
                 label,
-                style: t.body.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: red,
-                ),
+                style: t.body.copyWith(fontWeight: FontWeight.w700, color: red),
               ),
             ],
           ),
@@ -363,15 +361,13 @@ class _CodeCard extends StatelessWidget {
     final cs = context.colors;
     final t = context.text;
     final ink = secret ? cs.onTertiaryContainer : cs.primary;
-    final labelColor = secret
-        ? cs.onTertiaryContainer
-        : cs.onSurfaceVariant;
+    final labelColor = secret ? cs.onTertiaryContainer : cs.onSurfaceVariant;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: secret ? cs.tertiaryContainer : cs.surfaceContainerLow,
+        color: secret ? cs.tertiaryContainer : cs.inset,
         borderRadius: BorderRadius.circular(16),
-        border: secret ? null : Border.all(color: cs.surfaceContainerHigh),
+        border: secret ? null : Border.all(color: cs.hairline),
       ),
       child: Row(
         children: [
@@ -395,19 +391,16 @@ class _CodeCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   code,
-                  style: t.stat.copyWith(
-                    letterSpacing: 24 * 0.12,
-                    color: ink,
-                  ),
+                  style: t.stat.copyWith(letterSpacing: 24 * 0.12, color: ink),
                 ),
               ],
             ),
           ),
           Material(
-            color: cs.surface,
+            color: cs.card,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
-              side: BorderSide(color: cs.surfaceContainerHigh),
+              side: BorderSide(color: cs.hairline),
             ),
             child: IconButton(
               tooltip: 'Salin',

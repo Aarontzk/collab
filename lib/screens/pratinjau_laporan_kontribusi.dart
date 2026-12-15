@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:collab/utils/app_roles.dart';
 import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -86,10 +87,7 @@ class _PratinjauLaporanKontribusiScreenState
     try {
       final document = await _buildDocument();
       final bytes = await document.save();
-      await Printing.layoutPdf(
-        onLayout: (_) async => bytes,
-        name: _fileName,
-      );
+      await Printing.layoutPdf(onLayout: (_) async => bytes, name: _fileName);
     } catch (error) {
       if (mounted) showError(context, error);
     } finally {
@@ -113,10 +111,7 @@ class _PratinjauLaporanKontribusiScreenState
           alignment: pw.Alignment.centerRight,
           child: pw.Text(
             '${context.pageNumber} / ${context.pagesCount}',
-            style: const pw.TextStyle(
-              fontSize: 7,
-              color: PdfColors.grey600,
-            ),
+            style: const pw.TextStyle(fontSize: 7, color: PdfColors.grey600),
           ),
         ),
         build: (context) => [
@@ -150,10 +145,7 @@ class _PratinjauLaporanKontribusiScreenState
           pw.SizedBox(height: 14),
           pw.Text(
             'Laporan Kontribusi Anggota',
-            style: pw.TextStyle(
-              fontSize: 16,
-              fontWeight: pw.FontWeight.bold,
-            ),
+            style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 2),
           pw.Text(
@@ -162,10 +154,7 @@ class _PratinjauLaporanKontribusiScreenState
           ),
           pw.Text(
             'Periode: $_periodLabel',
-            style: const pw.TextStyle(
-              fontSize: 8,
-              color: PdfColors.grey700,
-            ),
+            style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey700),
           ),
           pw.SizedBox(height: 12),
           pw.Row(
@@ -195,10 +184,7 @@ class _PratinjauLaporanKontribusiScreenState
           pw.SizedBox(height: 14),
           pw.Text(
             'Skor per anggota',
-            style: pw.TextStyle(
-              fontSize: 10,
-              fontWeight: pw.FontWeight.bold,
-            ),
+            style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 2),
           pw.Padding(
@@ -213,8 +199,7 @@ class _PratinjauLaporanKontribusiScreenState
             ),
           ),
           pw.SizedBox(height: 3),
-          for (final score in widget.scores)
-            _pdfBar(score, totals, maxScale),
+          for (final score in widget.scores) _pdfBar(score, totals, maxScale),
           pw.Padding(
             padding: const pw.EdgeInsets.only(left: 55, right: 36),
             child: pw.Row(
@@ -234,10 +219,7 @@ class _PratinjauLaporanKontribusiScreenState
           pw.SizedBox(height: 12),
           pw.Text(
             'Rincian',
-            style: pw.TextStyle(
-              fontSize: 10,
-              fontWeight: pw.FontWeight.bold,
-            ),
+            style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 4),
           pw.TableHelper.fromTextArray(
@@ -269,17 +251,12 @@ class _PratinjauLaporanKontribusiScreenState
               fontWeight: pw.FontWeight.bold,
             ),
             cellStyle: const pw.TextStyle(fontSize: 7.5),
-            headerDecoration: const pw.BoxDecoration(
-              color: PdfColors.grey200,
-            ),
+            headerDecoration: const pw.BoxDecoration(color: PdfColors.grey200),
             cellPadding: const pw.EdgeInsets.symmetric(
               horizontal: 4,
               vertical: 4,
             ),
-            border: pw.TableBorder.all(
-              color: PdfColors.grey400,
-              width: 0.4,
-            ),
+            border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.4),
             cellAlignments: {
               0: pw.Alignment.centerLeft,
               1: pw.Alignment.centerRight,
@@ -293,10 +270,7 @@ class _PratinjauLaporanKontribusiScreenState
           pw.SizedBox(height: 10),
           pw.Text(
             'Skor adalah alat bantu. Keputusan nilai akhir tetap di dosen.',
-            style: const pw.TextStyle(
-              fontSize: 7.5,
-              color: PdfColors.grey600,
-            ),
+            style: const pw.TextStyle(fontSize: 7.5, color: PdfColors.grey600),
           ),
         ],
       ),
@@ -383,18 +357,12 @@ class _PratinjauLaporanKontribusiScreenState
                     if (values[i] > 0.01)
                       pw.Expanded(
                         flex: math.max(1, (values[i] * 100).round()),
-                        child: pw.Container(
-                          height: 7,
-                          color: colors[i],
-                        ),
+                        child: pw.Container(height: 7, color: colors[i]),
                       ),
                   if (remaining > 0.01)
                     pw.Expanded(
                       flex: math.max(1, (remaining * 100).round()),
-                      child: pw.Container(
-                        height: 7,
-                        color: PdfColors.grey300,
-                      ),
+                      child: pw.Container(height: 7, color: PdfColors.grey300),
                     ),
                 ],
               ),
@@ -425,9 +393,9 @@ class _PratinjauLaporanKontribusiScreenState
     final cs = context.colors;
     final tt = context.textTheme;
     return Scaffold(
-      backgroundColor: cs.surfaceContainerLow,
+      backgroundColor: cs.canvas,
       appBar: AppBar(
-        backgroundColor: cs.surfaceContainerLow,
+        backgroundColor: cs.canvas,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         title: const Text('Pratinjau laporan'),
@@ -470,10 +438,7 @@ class _PratinjauLaporanKontribusiScreenState
           ),
         ],
       ),
-      bottomNavigationBar: _ActionBar(
-        busy: _busy,
-        onSave: _export,
-      ),
+      bottomNavigationBar: _ActionBar(busy: _busy, onSave: _export),
     );
   }
 }
@@ -671,13 +636,11 @@ class _ReportTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = context.colors;
     return Container(
-      decoration: BoxDecoration(
-        border: Border.all(color: cs.outlineVariant),
-      ),
+      decoration: BoxDecoration(border: Border.all(color: cs.outlineVariant)),
       child: Column(
         children: [
           Container(
-            color: cs.surfaceContainerLow,
+            color: cs.inset,
             child: Row(
               children: const [
                 _Cell('Anggota', flex: 34, bold: true),
@@ -693,7 +656,7 @@ class _ReportTable extends StatelessWidget {
           for (var i = 0; i < scores.length; i++)
             Container(
               decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: cs.surfaceContainerHigh)),
+                border: Border(top: BorderSide(color: cs.hairline)),
               ),
               child: Row(
                 children: [
@@ -722,10 +685,7 @@ class _ReportTable extends StatelessWidget {
                     right: true,
                   ),
                   _Cell(
-                    scoreLabel(
-                      scores[i].contributionPct,
-                      totals.fairShare,
-                    ),
+                    scoreLabel(scores[i].contributionPct, totals.fairShare),
                     flex: 20,
                     right: true,
                     color: scores[i].needsAttention ? cs.error : null,
@@ -778,10 +738,7 @@ class _Cell extends StatelessWidget {
 }
 
 class _ActionBar extends StatelessWidget {
-  const _ActionBar({
-    required this.busy,
-    required this.onSave,
-  });
+  const _ActionBar({required this.busy, required this.onSave});
 
   final bool busy;
   final VoidCallback onSave;
@@ -811,9 +768,7 @@ class _ActionBar extends StatelessWidget {
                 : const Icon(Icons.download_outlined, size: 18),
             label: const Text('Simpan PDF'),
             style: FilledButton.styleFrom(
-              textStyle: tt.labelLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              textStyle: tt.labelLarge?.copyWith(fontWeight: FontWeight.w700),
             ),
           ),
         ),

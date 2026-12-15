@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:collab/utils/app_roles.dart';
 
 import 'package:collab/widgets/common_widgets.dart';
 import 'package:collab/screens/notification_permission_screen.dart';
@@ -248,7 +249,7 @@ class _DeadlineCard extends StatelessWidget {
     return SizedBox(
       width: 228,
       child: Material(
-        color: cs.surfaceContainerLow,
+        color: cs.inset,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
         clipBehavior: Clip.antiAlias,
         child: CustomPaint(
@@ -332,9 +333,7 @@ class _GroupCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         course,
-                        style: t.label.copyWith(
-                          fontWeight: FontWeight.w500,
-                        ),
+                        style: t.label.copyWith(fontWeight: FontWeight.w500),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -391,11 +390,7 @@ class _EmptyGroups extends StatelessWidget {
                         shape: BoxShape.circle,
                       ),
                       alignment: Alignment.center,
-                      child: Icon(
-                        Icons.group_add,
-                        size: 64,
-                        color: cs.primary,
-                      ),
+                      child: Icon(Icons.group_add, size: 64, color: cs.primary),
                     ),
                     Positioned(
                       right: 8,

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:collab/utils/theme_context.dart';
 
-import 'package:collab/utils/theme.dart';
 import 'package:collab/widgets/home_cards.dart';
 
 /// Avatar orang (anggota, PIC, diri sendiri) seperti "Avatar" kit M3 di Figma:
@@ -31,16 +31,16 @@ class MemberAvatar extends StatelessWidget {
     final hasPhoto = url != null && url.isNotEmpty;
     return CircleAvatar(
       radius: radius,
-      backgroundColor: ItsColors.blueContainer,
+      backgroundColor: context.colors.primaryContainer,
       foregroundImage: hasPhoto ? NetworkImage(url) : null,
       // Foto gagal dimuat: inisial di bawahnya tetap terlihat.
       onForegroundImageError: hasPhoto ? (_, _) {} : null,
       child: Text(
         initialOf(name),
-        style: HomeText.headline.copyWith(
+        style: context.homeText.headline.copyWith(
           fontSize: radius * 0.8,
           height: 1,
-          color: ItsColors.onBlueContainer,
+          color: context.colors.onPrimaryContainer,
           fontWeight: FontWeight.w500,
         ),
       ),

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:collab/utils/app_roles.dart';
+import 'package:collab/utils/theme_context.dart';
 
 import 'package:collab/models/app_notification.dart';
 import 'package:collab/models/group.dart';
@@ -6,7 +8,6 @@ import 'package:collab/screens/group_home_screen.dart';
 import 'package:collab/screens/reminder_settings_screen.dart';
 import 'package:collab/services/home_service.dart';
 import 'package:collab/utils/dates.dart';
-import 'package:collab/utils/theme.dart';
 import 'package:collab/widgets/collab_ui.dart';
 import 'package:collab/widgets/common_widgets.dart';
 import 'package:collab/widgets/home_cards.dart';
@@ -132,23 +133,23 @@ class NotificationsView extends StatelessWidget {
     final (icon, bg, color) = switch (n.kind) {
       NotificationKind.deadlineSoon => (
         Icons.schedule,
-        ItsColors.blueContainer,
-        CColors.icon,
+        context.colors.primaryContainer,
+        context.colors.onSurfaceVariant,
       ),
       NotificationKind.overdue => (
         Icons.error_outline,
-        CColors.errorContainer,
-        CColors.error,
+        context.colors.errorContainer,
+        context.colors.error,
       ),
       NotificationKind.rejected => (
         Icons.cancel_outlined,
-        CColors.errorContainer,
-        CColors.error,
+        context.colors.errorContainer,
+        context.colors.error,
       ),
       NotificationKind.approved => (
         Icons.check,
-        CColors.successContainer,
-        CColors.success,
+        context.colors.successContainer,
+        context.colors.success,
       ),
     };
     final when = isSameDay(n.time, now)
@@ -158,7 +159,7 @@ class NotificationsView extends StatelessWidget {
       leading: IconBadge(icon, background: bg, color: color),
       title: Text(n.title),
       subtitle: Text(n.body, maxLines: 2, overflow: TextOverflow.ellipsis),
-      trailing: Text(when, style: HomeText.supporting),
+      trailing: Text(when, style: context.homeText.supporting),
       onTap: onTap == null ? null : () => onTap!(n),
     );
   }

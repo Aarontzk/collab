@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:collab/utils/app_roles.dart';
+import 'package:collab/utils/theme_context.dart';
 import 'package:collab/widgets/brand_shapes.dart';
 import 'package:collab/widgets/press_scale.dart';
 
@@ -9,83 +11,6 @@ import 'package:collab/utils/theme.dart';
 import 'package:collab/widgets/member_avatar.dart';
 
 export 'package:collab/widgets/brand_shapes.dart';
-
-/// Potongan UI bersama yang dipakai screen-screen di Figma "Collab Screens"
-/// (Farel, Aludra, gergi, Rezzel, Zahra, Maria). Skala font sengaja dibatasi: 12, 13, 15, 17, 20, 34.
-abstract final class CText {
-  static TextStyle _s(double size, FontWeight w, [Color c = ItsColors.ink]) =>
-      TextStyle(
-        fontFamily: AppFonts.text,
-        fontSize: size,
-        fontWeight: w,
-        color: c,
-        height: size >= 20 ? 1.15 : 1.3,
-        // Bagi sisa line-height rata atas-bawah. Tanpa ini Poppins (ascent
-        // besar) terlihat turun dan menempel ke teks di bawahnya.
-        leadingDistribution: TextLeadingDistribution.even,
-        letterSpacing: trackingFor(size),
-      );
-
-  /// Tracking ikut ukuran (gaya tipografi Apple): teks besar dirapatkan,
-  /// teks kecil sedikit dilonggarkan, teks body dibiarkan 0.
-  static double trackingFor(double size) {
-    if (size >= 20) return -0.02 * size;
-    if (size <= 12) return 0.1;
-    return 0;
-  }
-
-  /// Judul section ("Tenggat terdekat", "Kelompokmu").
-  static final section = _s(17, FontWeight.w700);
-
-  /// Judul section tebal ("Tugas kelompok").
-  static final sectionStrong = _s(17, FontWeight.w800);
-
-  /// Judul kartu kelompok / item carousel.
-  static final cardTitle = _s(15, FontWeight.w700);
-
-  /// Judul baris tugas.
-  static final rowTitle = _s(15, FontWeight.w600);
-
-  /// Judul halaman detail (mis. judul tugas).
-  static final title = _s(20, FontWeight.w700);
-
-  static final body = _s(15, FontWeight.w500);
-  static final meta = _s(13, FontWeight.w500, ItsColors.inkMuted);
-  static final label = _s(12, FontWeight.w600, ItsColors.inkMuted);
-  static final labelInk = _s(12, FontWeight.w600);
-  static final caption = _s(12, FontWeight.w600, ItsColors.inkMuted);
-  static final chip = _s(12, FontWeight.w700);
-  static final stat = _s(20, FontWeight.w800).copyWith(fontFeatures: _tabular);
-  static final bigNumber = _s(
-    34,
-    FontWeight.w800,
-    ItsColors.blue,
-  ).copyWith(fontFeatures: _tabular);
-  static final percent = _s(
-    12,
-    FontWeight.w800,
-    ItsColors.blue,
-  ).copyWith(fontFeatures: _tabular);
-
-  /// Angka data selebar sama, jadi tidak goyang saat nilainya berubah.
-  static const _tabular = [FontFeature.tabularFigures()];
-}
-
-/// Warna tambahan dari Figma yang belum ada di [ItsColors].
-abstract final class CColors {
-  static const neutralChip = Color(0xFFEEEDF4);
-  static const errorContainer = Color(0xFFFFDAD6);
-  static const error = Color(0xFFBA1A1A);
-
-  /// Warna ikon garis, sama dengan ikon navigasi bawah.
-  static const icon = Color(0xFF49454F);
-  static const success = Color(0xFF1B6E3A);
-  static const successContainer = Color(0xFFDDF3E4);
-  static const outline = Color(0xFFC5C6D0);
-  static const chipBorder = Color(0xFFE2E4EC);
-  static const carousel = Color(0xFFF7F8FC);
-  static const muted = Color(0xFF49454F);
-}
 
 /// Kartu putih radius 28 dengan bayangan biru tipis (kartu kelompok, ringkasan).
 class ElevatedPanel extends StatelessWidget {
@@ -121,7 +46,7 @@ class ElevatedPanel extends StatelessWidget {
       enabled: onTap != null,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.colors.card,
           borderRadius: shape,
           boxShadow: shadow,
         ),
@@ -167,21 +92,21 @@ class OutlinedList extends StatelessWidget {
     // Material (bukan Container berwarna) supaya ripple ListTile di dalamnya
     // tetap terlihat.
     return Material(
-      color: Colors.white,
+      color: context.colors.card,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: ItsColors.border),
+        side: BorderSide(color: context.colors.hairline),
       ),
       child: Column(
         children: [
           for (var i = 0; i < children.length; i++) ...[
             if (i > 0)
-              const Divider(
+              Divider(
                 height: 1,
                 indent: 16,
                 endIndent: 16,
-                color: ItsColors.border,
+                color: context.colors.hairline,
               ),
             children[i],
           ],
@@ -194,22 +119,18 @@ class OutlinedList extends StatelessWidget {
 /// Label info kecil: teks berwarna dengan ikon opsional, tanpa latar.
 /// Chip berlatar hanya dipakai untuk hal yang bisa ditekan (filter, dropdown).
 class Pill extends StatelessWidget {
-  const Pill(
-    this.label, {
-    super.key,
-    this.foreground = ItsColors.inkMuted,
-    this.style,
-    this.icon,
-  });
+  const Pill(this.label, {super.key, this.foreground, this.style, this.icon});
 
   final String label;
-  final Color foreground;
+  final Color? foreground;
   final TextStyle? style;
   final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
-    final text = (style ?? CText.chip).copyWith(color: foreground);
+    final text = (style ?? context.text.chip).copyWith(
+      color: foreground ?? context.colors.onSurfaceVariant,
+    );
     if (icon != null) return IconLabel(icon: icon!, label: label, style: text);
     return Text(
       label,
@@ -229,20 +150,20 @@ class StatusPill extends StatelessWidget {
   /// Gaya teks; default label. Di baris info pakai gaya meta supaya setara.
   final TextStyle? style;
 
-  /// Warna titik, cukup pekat supaya terbaca di atas putih.
-  static Color colorOf(TaskStatus s) => switch (s) {
+  /// Warna titik, cukup pekat supaya terbaca di atas kartu.
+  static Color colorOf(ColorScheme cs, TaskStatus s) => switch (s) {
     TaskStatus.todo => const Color(0xFF9A9DA8),
-    TaskStatus.inProgress => ItsColors.skyBlue,
-    TaskStatus.submitted => const Color(0xFFE0A100),
-    TaskStatus.approved => ItsColors.blue,
-    TaskStatus.rejected => CColors.error,
+    TaskStatus.inProgress => cs.secondary,
+    TaskStatus.submitted => cs.pending,
+    TaskStatus.approved => cs.primary,
+    TaskStatus.rejected => cs.error,
   };
 
   @override
   Widget build(BuildContext context) => DotLabel(
-    color: colorOf(status),
+    color: colorOf(context.colors, status),
     label: status.label,
-    style: style ?? CText.labelInk,
+    style: style ?? context.text.labelInk,
   );
 }
 
@@ -296,24 +217,24 @@ class RolePill extends StatelessWidget {
     MemberRole.leader => Pill(
       role.label,
       icon: Icons.workspace_premium_outlined,
-      foreground: ItsColors.blue,
-      style: CText.labelInk.copyWith(fontWeight: FontWeight.w700),
+      foreground: context.colors.primary,
+      style: context.text.labelInk.copyWith(fontWeight: FontWeight.w700),
     ),
     MemberRole.lecturer => Pill(
       role.label,
-      foreground: ItsColors.onYellowContainer,
-      style: CText.label,
+      foreground: context.colors.onTertiaryContainer,
+      style: context.text.label,
     ),
-    MemberRole.member => Pill(role.label, style: CText.label),
+    MemberRole.member => Pill(role.label, style: context.text.label),
   };
 }
 
 /// Bar progres 8px (Figma: track #D9E2FF, isi #243F81).
 class ThinProgress extends StatelessWidget {
-  const ThinProgress(this.value, {super.key, this.color = ItsColors.blue});
+  const ThinProgress(this.value, {super.key, this.color});
 
   final double value;
-  final Color color;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -322,8 +243,8 @@ class ThinProgress extends StatelessWidget {
       child: LinearProgressIndicator(
         value: value.clamp(0, 1),
         minHeight: 8,
-        color: color,
-        backgroundColor: ItsColors.blueContainer,
+        color: color ?? context.colors.primary,
+        backgroundColor: context.colors.primaryContainer,
       ),
     );
   }
@@ -351,7 +272,7 @@ class SectionHeader extends StatelessWidget {
           Expanded(
             child: Text(
               title,
-              style: strong ? CText.sectionStrong : CText.section,
+              style: strong ? context.text.sectionStrong : context.text.section,
             ),
           ),
           ?trailing,
@@ -411,12 +332,16 @@ class SummaryCard extends StatelessWidget {
             height: 24,
             child: Row(
               children: [
-                Icon(icon, size: IconSizes.section, color: CColors.icon),
+                Icon(
+                  icon,
+                  size: IconSizes.section,
+                  color: context.colors.onSurfaceVariant,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     title,
-                    style: CText.cardTitle,
+                    style: context.text.cardTitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -431,12 +356,14 @@ class SummaryCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Text(value, style: CText.bigNumber),
+              Text(value, style: context.text.bigNumber),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   caption,
-                  style: CText.body.copyWith(color: ItsColors.inkMuted),
+                  style: context.text.body.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                  ),
                 ),
               ),
             ],
@@ -490,18 +417,22 @@ class NoteBox extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: CColors.carousel,
+      color: context.colors.inset,
       borderRadius: BorderRadius.circular(12),
     ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: IconSizes.note, color: ItsColors.inkMuted),
+        Icon(
+          icon,
+          size: IconSizes.note,
+          color: context.colors.onSurfaceVariant,
+        ),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             text,
-            style: CText.caption.copyWith(fontWeight: FontWeight.w500),
+            style: context.text.caption.copyWith(fontWeight: FontWeight.w500),
           ),
         ),
       ],
@@ -526,8 +457,8 @@ class TextTabs<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: ItsColors.border)),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: context.colors.hairline)),
       ),
       child: Row(
         children: [
@@ -567,16 +498,18 @@ class _TextTab extends StatelessWidget {
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
-                color: active ? ItsColors.blue : Colors.transparent,
+                color: active ? context.colors.primary : Colors.transparent,
                 width: 2,
               ),
             ),
           ),
           child: Text(
             label,
-            style: CText.body.copyWith(
+            style: context.text.body.copyWith(
               fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-              color: active ? ItsColors.ink : ItsColors.inkMuted,
+              color: active
+                  ? context.colors.onSurface
+                  : context.colors.onSurfaceVariant,
             ),
           ),
         ),
@@ -615,13 +548,17 @@ class CheckToggle extends StatelessWidget {
                     ? Icons.radio_button_checked
                     : Icons.radio_button_unchecked,
                 size: 20,
-                color: selected ? ItsColors.blue : ItsColors.inkMuted,
+                color: selected
+                    ? context.colors.primary
+                    : context.colors.onSurfaceVariant,
               ),
               const SizedBox(width: 8),
               Text(
                 label,
-                style: CText.body.copyWith(
-                  color: selected ? ItsColors.ink : ItsColors.inkMuted,
+                style: context.text.body.copyWith(
+                  color: selected
+                      ? context.colors.onSurface
+                      : context.colors.onSurfaceVariant,
                 ),
               ),
             ],
@@ -640,18 +577,18 @@ class LetterAvatar extends StatelessWidget {
   final double size;
   final Color? color;
 
-  static const _palette = [
-    ItsColors.blueContainer,
-    ItsColors.skyContainer,
-    ItsColors.yellowContainer,
-  ];
-
   @override
   Widget build(BuildContext context) {
     final letter = text.trim().isEmpty
         ? '?'
         : text.trim().characters.first.toUpperCase();
-    final bg = color ?? _palette[text.hashCode.abs() % _palette.length];
+    final cs = context.colors;
+    final palette = [
+      cs.primaryContainer,
+      cs.secondaryContainer,
+      cs.tertiaryContainer,
+    ];
+    final bg = color ?? palette[text.hashCode.abs() % palette.length];
     return Container(
       width: size,
       height: size,
@@ -663,7 +600,7 @@ class LetterAvatar extends StatelessWidget {
           fontFamily: AppFonts.text,
           fontWeight: FontWeight.w800,
           fontSize: size * 0.375,
-          color: ItsColors.blue,
+          color: context.colors.primary,
         ),
       ),
     );
@@ -703,7 +640,7 @@ class TaskRow extends StatelessWidget {
                 Expanded(
                   child: Text(
                     task.title,
-                    style: CText.rowTitle,
+                    style: context.text.rowTitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -718,7 +655,9 @@ class TaskRow extends StatelessWidget {
               children: [
                 StatusPill(
                   task.status,
-                  style: CText.meta.copyWith(color: ItsColors.ink),
+                  style: context.text.meta.copyWith(
+                    color: context.colors.onSurface,
+                  ),
                 ),
                 const SizedBox(width: 4),
                 if (pic != null)
@@ -729,14 +668,14 @@ class TaskRow extends StatelessWidget {
                   ),
                 Text(
                   _firstName(members.nameOf(task.assigneeId)),
-                  style: CText.meta,
+                  style: context.text.meta,
                 ),
                 const SizedBox(width: 4),
                 if (due != null)
                   _MetaIcon(
                     Icons.schedule,
                     formatDateShort(due),
-                    color: late ? CColors.error : null,
+                    color: late ? context.colors.error : null,
                   ),
               ],
             ),
@@ -758,10 +697,15 @@ class _MetaIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = color ?? ItsColors.inkMuted;
+    final c = color ?? context.colors.onSurfaceVariant;
     return Padding(
       padding: const EdgeInsets.only(left: 4),
-      child: IconLabel(icon: icon, label: label, style: CText.meta, color: c),
+      child: IconLabel(
+        icon: icon,
+        label: label,
+        style: context.text.meta,
+        color: c,
+      ),
     );
   }
 }
@@ -783,7 +727,7 @@ class SheetHeader extends StatelessWidget {
             width: 32,
             height: 4,
             decoration: BoxDecoration(
-              color: CColors.outline,
+              color: context.colors.outlineVariant,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -796,14 +740,14 @@ class SheetHeader extends StatelessWidget {
               fontFamily: AppFonts.text,
               fontSize: 17,
               fontWeight: FontWeight.w800,
-              color: ItsColors.ink,
+              color: context.colors.onSurface,
             ),
           ),
         ] else
           const SizedBox(height: 16),
         if (subtitle != null) ...[
           const SizedBox(height: 4),
-          Text(subtitle!, style: CText.meta),
+          Text(subtitle!, style: context.text.meta),
         ],
       ],
     );
@@ -818,7 +762,7 @@ Future<T?> showCollabSheet<T>(
 }) => showModalBottomSheet<T>(
   context: context,
   isScrollControlled: scrollable,
-  backgroundColor: Colors.white,
+  backgroundColor: context.colors.card,
   showDragHandle: false,
   shape: const RoundedRectangleBorder(
     borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
@@ -842,8 +786,8 @@ class IconBadge extends StatelessWidget {
     this.icon, {
     super.key,
     this.size = 40,
-    this.background = ItsColors.blueContainer,
-    this.color = CColors.icon,
+    this.background,
+    this.color,
     this.radius = 10,
   });
 
@@ -852,8 +796,8 @@ class IconBadge extends StatelessWidget {
 
   final IconData icon;
   final double size;
-  final Color background;
-  final Color color;
+  final Color? background;
+  final Color? color;
   final double radius;
 
   /// Ikon polos tanpa latar. [background] dan [radius] diabaikan.
@@ -864,6 +808,7 @@ class IconBadge extends StatelessWidget {
   ///   teks di baris berikon dan baris beravatar mulai di x yang sama.
   @override
   Widget build(BuildContext context) {
+    final color = this.color ?? context.colors.onSurfaceVariant;
     if (size <= sectionSize) {
       return Icon(icon, size: IconSizes.section, color: color);
     }
@@ -967,10 +912,10 @@ class OptionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return PressScale(
       child: Material(
-        color: CColors.carousel,
+        color: context.colors.inset,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: ItsColors.border),
+          side: BorderSide(color: context.colors.hairline),
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
@@ -985,11 +930,11 @@ class OptionCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title, style: CText.cardTitle),
+                      Text(title, style: context.text.cardTitle),
                       const SizedBox(height: 4),
                       Text(
                         subtitle,
-                        style: CText.label.copyWith(
+                        style: context.text.label.copyWith(
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -1023,7 +968,7 @@ class DropdownPill<T> extends StatelessWidget {
     return PopupMenuButton<int>(
       tooltip: label,
       position: PopupMenuPosition.under,
-      color: Colors.white,
+      color: context.colors.card,
       onSelected: (i) => onSelected(items[i].$1),
       itemBuilder: (_) => [
         for (var i = 0; i < items.length; i++)
@@ -1035,9 +980,14 @@ class DropdownPill<T> extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(label, style: CText.labelInk.copyWith(color: ItsColors.blue)),
+            Text(
+              label,
+              style: context.text.labelInk.copyWith(
+                color: context.colors.primary,
+              ),
+            ),
             const SizedBox(width: 2),
-            const Icon(Icons.expand_more, size: 18, color: ItsColors.blue),
+            Icon(Icons.expand_more, size: 18, color: context.colors.primary),
           ],
         ),
       ),
@@ -1072,8 +1022,12 @@ class MoreMenu extends StatelessWidget {
     return PopupMenuButton<int>(
       tooltip: tooltip,
       position: PopupMenuPosition.under,
-      color: Colors.white,
-      icon: const Icon(Icons.more_vert, size: 20, color: ItsColors.inkMuted),
+      color: context.colors.card,
+      icon: Icon(
+        Icons.more_vert,
+        size: 20,
+        color: context.colors.onSurfaceVariant,
+      ),
       onSelected: (i) => items[i].onTap(),
       itemBuilder: (_) => [
         for (var i = 0; i < items.length; i++)
@@ -1084,13 +1038,15 @@ class MoreMenu extends StatelessWidget {
                 Icon(
                   items[i].icon,
                   size: 20,
-                  color: items[i].danger ? CColors.error : CColors.icon,
+                  color: items[i].danger
+                      ? context.colors.error
+                      : context.colors.onSurfaceVariant,
                 ),
                 const SizedBox(width: 12),
                 Text(
                   items[i].label,
-                  style: CText.body.copyWith(
-                    color: items[i].danger ? CColors.error : null,
+                  style: context.text.body.copyWith(
+                    color: items[i].danger ? context.colors.error : null,
                   ),
                 ),
               ],
@@ -1139,7 +1095,7 @@ class _ConfirmDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      backgroundColor: Colors.white,
+      backgroundColor: context.colors.card,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -1153,15 +1109,15 @@ class _ConfirmDialog extends StatelessWidget {
                   icon,
                   size: IconBadge.sectionSize,
                   background: danger
-                      ? CColors.errorContainer
-                      : ItsColors.blueContainer,
-                  color: danger ? CColors.error : ItsColors.blue,
+                      ? context.colors.errorContainer
+                      : context.colors.primaryContainer,
+                  color: danger ? context.colors.error : context.colors.primary,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     title,
-                    style: CText.stat.copyWith(
+                    style: context.text.stat.copyWith(
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
                     ),
@@ -1170,7 +1126,7 @@ class _ConfirmDialog extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
-            Text(message, style: CText.meta.copyWith(fontSize: 15)),
+            Text(message, style: context.text.meta.copyWith(fontSize: 15)),
             const SizedBox(height: 20),
             Row(
               children: [
@@ -1188,7 +1144,7 @@ class _ConfirmDialog extends StatelessWidget {
                   child: FilledButton(
                     style: FilledButton.styleFrom(
                       minimumSize: const Size(0, 48),
-                      backgroundColor: danger ? CColors.error : null,
+                      backgroundColor: danger ? context.colors.error : null,
                     ),
                     onPressed: () => Navigator.pop(context, true),
                     child: Text(confirmLabel),

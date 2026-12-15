@@ -1,6 +1,8 @@
 // Dibuat oleh Gregorius Cahya Khrisna Setiaputra - 5026241122
 
 import 'package:flutter/material.dart';
+import 'package:collab/utils/app_roles.dart';
+import 'package:collab/utils/theme_context.dart';
 
 import 'package:collab/utils/theme.dart';
 
@@ -8,10 +10,6 @@ import 'package:collab/utils/theme.dart';
 /// Tambah Bukti Kerja (06a), Tolak Tugas (06b), Tempel Tautan, dan Hapus Tugas.
 
 const _scrim = Color(0x6B000000); // hitam 42%, sama dengan scrim di Figma
-const _errorRed = Color(0xFFB3261E);
-const _errorContainer = Color(0xFFF9DEDC);
-const _fieldFill = Color(0xFFF7F8FC);
-const _outline = Color(0xFFC4C6D0);
 
 /// Batas panjang di schema.sql: `task_validations.comment` <= 500 karakter.
 const _maxCommentLength = 500;
@@ -19,7 +17,7 @@ const _maxCommentLength = 500;
 TextStyle _text(
   double size,
   FontWeight weight, {
-  Color color = ItsColors.ink,
+  Color? color, // null = ikut warna teks tema
   double? height,
 }) => TextStyle(
   fontFamily: AppFonts.text,
@@ -41,7 +39,7 @@ Future<void> showEvidencePreview(
     barrierColor: const Color(0xCC000000),
     builder: (context) => Dialog(
       insetPadding: const EdgeInsets.all(16),
-      backgroundColor: Colors.white,
+      backgroundColor: context.colors.card,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -87,7 +85,7 @@ Future<void> showEvidencePreview(
                       style: _text(
                         13,
                         FontWeight.w500,
-                        color: ItsColors.inkMuted,
+                        color: context.colors.onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -147,7 +145,7 @@ class _AddEvidenceSheet extends StatelessWidget {
                 width: 32,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: _outline,
+                  color: context.colors.outlineVariant,
                   borderRadius: BorderRadius.circular(100),
                 ),
               ),
@@ -203,10 +201,10 @@ class _SourceOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: _fieldFill,
+      color: context.colors.inset,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: ItsColors.border),
+        side: BorderSide(color: context.colors.hairline),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -228,7 +226,7 @@ class _SourceOption extends StatelessWidget {
                       style: _text(
                         12,
                         FontWeight.w400,
-                        color: ItsColors.inkMuted,
+                        color: context.colors.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -324,8 +322,8 @@ class _RejectTaskDialogState extends State<_RejectTaskDialog> {
         controller: _reason,
         label: 'Alasan penolakan *',
         hint: 'Mis. bukti belum sesuai dengan deskripsi tugas',
-        fill: _fieldFill,
-        borderColor: _outline,
+        fill: context.colors.inset,
+        borderColor: context.colors.outlineVariant,
         minLines: 2,
         maxLines: 4,
         maxLength: _maxCommentLength,
@@ -348,7 +346,7 @@ class _RejectTaskDialogState extends State<_RejectTaskDialog> {
               Expanded(
                 child: DialogButton(
                   label: 'Tolak tugas',
-                  color: _errorRed,
+                  color: context.colors.error,
                   onPressed: reason.isEmpty
                       ? null
                       : () => Navigator.pop(context, reason),
@@ -397,8 +395,8 @@ class _ApproveTaskDialogState extends State<_ApproveTaskDialog> {
   Widget build(BuildContext context) {
     return DialogShell(
       icon: Icons.check_circle,
-      iconBackground: ItsColors.blueContainer,
-      iconColor: ItsColors.blue,
+      iconBackground: context.colors.primaryContainer,
+      iconColor: context.colors.primary,
       title: 'Setujui tugas?',
       message:
           'Pastikan bukti kerja sudah sesuai. Kamu bisa menambahkan komentar '
@@ -407,8 +405,8 @@ class _ApproveTaskDialogState extends State<_ApproveTaskDialog> {
         controller: _comment,
         label: 'Komentar (opsional)',
         hint: 'Mis. sudah dicoba dan berjalan baik',
-        fill: _fieldFill,
-        borderColor: _outline,
+        fill: context.colors.inset,
+        borderColor: context.colors.outlineVariant,
         minLines: 2,
         maxLines: 4,
         maxLength: _maxCommentLength,
@@ -467,16 +465,16 @@ class _AddLinkDialogState extends State<_AddLinkDialog> {
   Widget build(BuildContext context) {
     return DialogShell(
       icon: Icons.link,
-      iconBackground: ItsColors.blueContainer,
-      iconColor: ItsColors.blue,
+      iconBackground: context.colors.primaryContainer,
+      iconColor: context.colors.primary,
       title: 'Tempel tautan',
       message: 'Tautan harus diawali http:// atau https://.',
       content: _BoxedField(
         controller: _url,
         label: 'Tautan bukti',
         hint: 'https://github.com/...',
-        fill: _fieldFill,
-        borderColor: _outline,
+        fill: context.colors.inset,
+        borderColor: context.colors.outlineVariant,
         keyboardType: TextInputType.url,
         maxLength: 1000,
         autofocus: true,
@@ -538,7 +536,7 @@ Future<bool> showDeleteTaskDialog(
           Expanded(
             child: DialogButton(
               label: 'Hapus',
-              color: _errorRed,
+              color: context.colors.error,
               onPressed: () => Navigator.pop(context, true),
             ),
           ),
@@ -559,8 +557,8 @@ class DialogShell extends StatelessWidget {
     required this.message,
     required this.actions,
     this.content,
-    this.iconBackground = _errorContainer,
-    this.iconColor = _errorRed,
+    this.iconBackground,
+    this.iconColor,
   });
 
   final IconData icon;
@@ -568,8 +566,8 @@ class DialogShell extends StatelessWidget {
   final String message;
   final Widget? content;
   final Widget actions;
-  final Color iconBackground;
-  final Color iconColor;
+  final Color? iconBackground;
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -579,7 +577,7 @@ class DialogShell extends StatelessWidget {
       backgroundColor: Colors.transparent,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.colors.card,
           borderRadius: BorderRadius.circular(28),
           boxShadow: const [
             BoxShadow(
@@ -599,8 +597,8 @@ class DialogShell extends StatelessWidget {
                 children: [
                   IconTile(
                     icon: icon,
-                    background: iconBackground,
-                    color: iconColor,
+                    background: iconBackground ?? context.colors.errorContainer,
+                    color: iconColor ?? context.colors.error,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -614,7 +612,7 @@ class DialogShell extends StatelessWidget {
                 style: _text(
                   13,
                   FontWeight.w400,
-                  color: ItsColors.inkMuted,
+                  color: context.colors.onSurfaceVariant,
                   height: 19 / 13,
                 ),
               ),
@@ -631,16 +629,11 @@ class DialogShell extends StatelessWidget {
 
 /// Kotak ikon 32px radius 12 (Figma: "ic").
 class IconTile extends StatelessWidget {
-  const IconTile({
-    super.key,
-    required this.icon,
-    this.background = ItsColors.blueContainer,
-    this.color = ItsColors.blue,
-  });
+  const IconTile({super.key, required this.icon, this.background, this.color});
 
   final IconData icon;
-  final Color background;
-  final Color color;
+  final Color? background;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -648,10 +641,10 @@ class IconTile extends StatelessWidget {
       width: 32,
       height: 32,
       decoration: BoxDecoration(
-        color: background,
+        color: background ?? context.colors.primaryContainer,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Icon(icon, size: 18, color: color),
+      child: Icon(icon, size: 18, color: color ?? context.colors.primary),
     );
   }
 }
@@ -663,13 +656,13 @@ class DialogButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.outlined = false,
-    this.color = ItsColors.blue,
+    this.color,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final bool outlined;
-  final Color color;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -685,8 +678,8 @@ class DialogButton extends StatelessWidget {
               onPressed: onPressed,
               style: OutlinedButton.styleFrom(
                 shape: shape,
-                side: const BorderSide(color: _outline),
-                foregroundColor: ItsColors.inkMuted,
+                side: BorderSide(color: context.colors.outlineVariant),
+                foregroundColor: context.colors.onSurfaceVariant,
                 textStyle: style,
               ),
               child: Text(label),
@@ -696,7 +689,9 @@ class DialogButton extends StatelessWidget {
               style: FilledButton.styleFrom(
                 shape: shape,
                 backgroundColor: color,
-                foregroundColor: Colors.white,
+                foregroundColor: color == context.colors.error
+                    ? context.colors.onError
+                    : context.colors.onPrimary,
                 textStyle: style,
               ),
               child: Text(label),
@@ -745,7 +740,11 @@ class _BoxedField extends StatelessWidget {
         children: [
           Text(
             label,
-            style: _text(11, FontWeight.w600, color: ItsColors.inkMuted),
+            style: _text(
+              11,
+              FontWeight.w600,
+              color: context.colors.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 4),
           TextField(
@@ -759,7 +758,7 @@ class _BoxedField extends StatelessWidget {
                 ? TextCapitalization.none
                 : TextCapitalization.sentences,
             style: _text(13, FontWeight.w400),
-            cursorColor: ItsColors.blue,
+            cursorColor: context.colors.primary,
             buildCounter: (
               _, {
               required currentLength,
@@ -768,7 +767,11 @@ class _BoxedField extends StatelessWidget {
             }) => null,
             decoration: bareFieldDecoration.copyWith(
               hintText: hint,
-              hintStyle: _text(13, FontWeight.w400, color: ItsColors.inkMuted),
+              hintStyle: _text(
+                13,
+                FontWeight.w400,
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
           ),
         ],

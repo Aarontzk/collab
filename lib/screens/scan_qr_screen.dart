@@ -1,18 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:collab/utils/app_roles.dart';
+import 'package:collab/utils/theme_context.dart';
 
 // ============================================================
 // Collab - Kelompok 15 Tekber
 // Pindai QR absen (scan_qr_screen) — semua dalam satu file
 // ============================================================
 
-const _navy = Color(0xFF1F3A82);
-const _lightBlue = Color(0xFFD3EAF7);
-const _bg = Color(0xFFF5F6FC);
 const _darkPanel = Color(0xFF1B1C21);
 const _viewfinder = Color(0xFF2B2C35);
 const _amber = Color(0xFFFFB81C);
-const _errorRed = Color(0xFFB3261E);
-const _errorBg = Color(0xFFF9DCDA);
 
 // ------------------------- MODELS -------------------------
 
@@ -27,11 +24,29 @@ class MeetingInfo {
 
 // ------------------------ HELPERS -------------------------
 
-const _dayFull = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+const _dayFull = [
+  'Senin',
+  'Selasa',
+  'Rabu',
+  'Kamis',
+  'Jumat',
+  'Sabtu',
+  'Minggu',
+];
 const _dayShort = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 const _monthShort = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-  'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
 ];
 
 String _two(int n) => n.toString().padLeft(2, '0');
@@ -127,7 +142,9 @@ class _ScanQrScreenState extends State<ScanQrScreen>
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-            style: FilledButton.styleFrom(backgroundColor: _navy),
+            style: FilledButton.styleFrom(
+              backgroundColor: context.colors.primary,
+            ),
             child: const Text('Kirim'),
           ),
         ],
@@ -141,20 +158,23 @@ class _ScanQrScreenState extends State<ScanQrScreen>
     final isSuccess = _state == ScanState.success;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.colors.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
+        backgroundColor: context.colors.surface,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         titleSpacing: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.maybePop(context),
         ),
-        title: const Text(
+        title: Text(
           'Pindai QR absen',
           style: TextStyle(
-              color: _navy, fontSize: 26, fontWeight: FontWeight.w800),
+            color: context.colors.primary,
+            fontSize: 26,
+            fontWeight: FontWeight.w800,
+          ),
         ),
       ),
       body: AnimatedSwitcher(
@@ -196,11 +216,13 @@ class _ScanQrScreenState extends State<ScanQrScreen>
                 onPressed: _enterManualCode,
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(56),
-                  foregroundColor: _navy,
-                  side: BorderSide(color: Colors.grey.shade400),
+                  foregroundColor: context.colors.primary,
+                  side: BorderSide(color: context.colors.outlineVariant),
                   shape: const StadiumBorder(),
                   textStyle: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w600),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 child: const Text('Masukkan kode manual'),
               ),
@@ -211,10 +233,12 @@ class _ScanQrScreenState extends State<ScanQrScreen>
                 onPressed: _rescan,
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(56),
-                  backgroundColor: _navy,
+                  backgroundColor: context.colors.primary,
                   shape: const StadiumBorder(),
                   textStyle: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w600),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 child: const Text('Pindai ulang'),
               ),
@@ -227,10 +251,12 @@ class _ScanQrScreenState extends State<ScanQrScreen>
           onPressed: () => Navigator.maybePop(context),
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(56),
-            backgroundColor: _navy,
+            backgroundColor: context.colors.primary,
             shape: const StadiumBorder(),
-            textStyle:
-                const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            textStyle: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           child: const Text('Kembali ke rapat'),
         );
@@ -239,8 +265,8 @@ class _ScanQrScreenState extends State<ScanQrScreen>
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Colors.grey.shade200)),
+        color: context.colors.card,
+        border: Border(top: BorderSide(color: context.colors.hairline)),
       ),
       child: SafeArea(
         top: false,
@@ -279,7 +305,7 @@ class _ScannerView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = _invalid ? _errorRed : _amber;
+    final accent = _invalid ? context.colors.error : _amber;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -318,11 +344,14 @@ class _ScannerView extends StatelessWidget {
                           child: AnimatedBuilder(
                             animation: lineAnimation,
                             builder: (_, __) => Align(
-                              alignment:
-                                  Alignment(0, -0.75 + 1.5 * lineAnimation.value),
+                              alignment: Alignment(
+                                0,
+                                -0.75 + 1.5 * lineAnimation.value,
+                              ),
                               child: Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 24),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 24,
+                                ),
                                 child: Container(
                                   height: 3,
                                   decoration: BoxDecoration(
@@ -340,19 +369,24 @@ class _ScannerView extends StatelessWidget {
               ),
               const SizedBox(height: 22),
               Text(
-                _invalid ? 'QR tidak berlaku' : 'Arahkan kamera ke QR di HP ketua',
-                style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w500),
+                _invalid
+                    ? 'QR tidak berlaku'
+                    : 'Arahkan kamera ke QR di HP ketua',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
               const SizedBox(height: 16),
               InkWell(
                 onTap: onToggleTorch,
                 borderRadius: BorderRadius.circular(30),
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 22,
+                    vertical: 14,
+                  ),
                   decoration: BoxDecoration(
                     color: torchOn
                         ? const Color(0xFF5A5B66)
@@ -362,14 +396,20 @@ class _ScannerView extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(torchOn ? Icons.flash_on : Icons.flash_on_outlined,
-                          color: Colors.white, size: 20),
+                      Icon(
+                        torchOn ? Icons.flash_on : Icons.flash_on_outlined,
+                        color: Colors.white,
+                        size: 20,
+                      ),
                       const SizedBox(width: 10),
-                      const Text('Senter',
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500)),
+                      Text(
+                        'Senter',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -384,29 +424,37 @@ class _ScannerView extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: _errorBg,
+              color: context.colors.errorContainer,
               borderRadius: BorderRadius.circular(24),
             ),
-            child: const Row(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.warning_amber_rounded,
-                    color: Color(0xFF8C1D18), size: 28),
+                Icon(
+                  Icons.warning_amber_rounded,
+                  color: context.colors.onErrorContainer,
+                  size: 28,
+                ),
                 SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('QR sudah berganti',
-                          style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF6B1410))),
+                      Text(
+                        'QR sudah berganti',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: context.colors.onErrorContainer,
+                        ),
+                      ),
                       SizedBox(height: 4),
                       Text(
                         'QR yang kamu pindai sudah lewat 30 detik. Minta ketua menampilkan QR terbaru, lalu pindai lagi.',
-                        style:
-                            TextStyle(fontSize: 15, color: Color(0xFF7A1F1A)),
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: context.colors.onErrorContainer,
+                        ),
                       ),
                     ],
                   ),
@@ -425,7 +473,7 @@ class _ScannerView extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: _bg,
+              color: context.colors.inset,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Row(
@@ -435,7 +483,10 @@ class _ScannerView extends StatelessWidget {
                 Expanded(
                   child: Text(
                     'QR berganti tiap 30 detik, jadi pindai langsung dari layar ketua.',
-                    style: TextStyle(fontSize: 15, color: Colors.grey.shade800),
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: context.colors.onSurfaceVariant,
+                    ),
                   ),
                 ),
               ],
@@ -457,9 +508,9 @@ class _MeetingCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: _bg,
+        color: context.colors.inset,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFE6E8F2)),
+        border: Border.all(color: context.colors.hairline),
       ),
       child: Row(
         children: [
@@ -467,23 +518,31 @@ class _MeetingCard extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: const Color(0xFFDDE3FA),
+              color: context.colors.primaryContainer,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Icon(Icons.event, color: _navy),
+            child: Icon(Icons.event, color: context.colors.primary),
           ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(meeting.title,
-                    style: const TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.w700)),
+                Text(
+                  meeting.title,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Text(formatSchedule(meeting.schedule),
-                    style:
-                        TextStyle(fontSize: 14, color: Colors.grey.shade700)),
+                Text(
+                  formatSchedule(meeting.schedule),
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: context.colors.onSurfaceVariant,
+                  ),
+                ),
               ],
             ),
           ),
@@ -563,20 +622,23 @@ class _SuccessView extends StatelessWidget {
           child: Container(
             width: 128,
             height: 128,
-            decoration: const BoxDecoration(
-              color: _lightBlue,
+            decoration: BoxDecoration(
+              color: context.colors.secondaryContainer,
               shape: BoxShape.circle,
             ),
             child: Center(
               child: Container(
                 width: 60,
                 height: 60,
-                decoration: const BoxDecoration(
-                  color: _navy,
+                decoration: BoxDecoration(
+                  color: context.colors.primary,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.check_rounded,
-                    color: Colors.white, size: 40),
+                child: Icon(
+                  Icons.check_rounded,
+                  color: context.colors.onPrimary,
+                  size: 40,
+                ),
               ),
             ),
           ),
@@ -594,14 +656,17 @@ class _SuccessView extends StatelessWidget {
             'Kamu tercatat hadir di rapat ini. Ketua bisa melihatnya di daftar kehadiran.',
             textAlign: TextAlign.center,
             style: TextStyle(
-                fontSize: 16, height: 1.4, color: Colors.grey.shade700),
+              fontSize: 16,
+              height: 1.4,
+              color: context.colors.onSurfaceVariant,
+            ),
           ),
         ),
         const SizedBox(height: 24),
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.colors.card,
             borderRadius: BorderRadius.circular(24),
             boxShadow: [
               BoxShadow(
@@ -616,26 +681,37 @@ class _SuccessView extends StatelessWidget {
               _DetailRow(label: 'Rapat', value: meeting.title),
               const SizedBox(height: 14),
               _DetailRow(
-                  label: 'Waktu pindai', value: formatScanTime(scannedAt)),
+                label: 'Waktu pindai',
+                value: formatScanTime(scannedAt),
+              ),
               const SizedBox(height: 10),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Status',
-                      style: TextStyle(
-                          fontSize: 16, color: Colors.grey.shade700)),
+                  Text(
+                    'Status',
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: context.colors.onSurfaceVariant,
+                    ),
+                  ),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 7),
+                      horizontal: 16,
+                      vertical: 7,
+                    ),
                     decoration: BoxDecoration(
-                      color: _lightBlue,
+                      color: context.colors.secondaryContainer,
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: const Text('Hadir',
-                        style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF0B4F6C))),
+                    child: Text(
+                      'Hadir',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: context.colors.onSecondaryContainer,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -658,14 +734,20 @@ class _DetailRow extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label,
-            style: TextStyle(fontSize: 16, color: Colors.grey.shade700)),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 16,
+            color: context.colors.onSurfaceVariant,
+          ),
+        ),
         const SizedBox(width: 16),
         Flexible(
-          child: Text(value,
-              textAlign: TextAlign.right,
-              style:
-                  const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+          child: Text(
+            value,
+            textAlign: TextAlign.right,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
         ),
       ],
     );

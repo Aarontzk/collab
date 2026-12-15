@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:collab/utils/app_roles.dart';
 
 import 'package:collab/models/contribution.dart';
 import 'package:collab/models/group.dart';
@@ -28,10 +29,7 @@ import 'package:collab/widgets/member_avatar.dart';
 /// );
 /// ```
 class DaftarKelompokKontribusiScreen extends StatefulWidget {
-  const DaftarKelompokKontribusiScreen({
-    super.key,
-    this.onOpenGroup,
-  });
+  const DaftarKelompokKontribusiScreen({super.key, this.onOpenGroup});
 
   /// Kalau diisi, kartu kelompok membuka halaman ini, bukan bottom sheet.
   final ValueChanged<Group>? onOpenGroup;
@@ -231,8 +229,7 @@ class KelompokKontribusi {
   /// Tugas kelompok, untuk rincian di halaman detail anggota.
   final List<Task> tasks;
 
-  String get metricLabel =>
-      hasScore ? 'Kontribusi Kamu' : 'Progres tugas';
+  String get metricLabel => hasScore ? 'Kontribusi Kamu' : 'Progres tugas';
 
   double get metricPercent => hasScore ? myContribution : taskProgress * 100;
 
@@ -329,10 +326,7 @@ class _DaftarKelompokKontribusiViewState
                     minHeight: 36,
                   ),
                   onPressed: () => Navigator.of(context).maybePop(),
-                  icon: Icon(
-                    Icons.arrow_back_rounded,
-                    color: cs.onSurface,
-                  ),
+                  icon: Icon(Icons.arrow_back_rounded, color: cs.onSurface),
                 ),
                 const SizedBox(width: 4),
               ],
@@ -349,10 +343,7 @@ class _DaftarKelompokKontribusiViewState
                 IconButton(
                   tooltip: 'Keluar akun',
                   onPressed: widget.onLogout,
-                  icon: Icon(
-                    Icons.logout_rounded,
-                    color: cs.onSurface,
-                  ),
+                  icon: Icon(Icons.logout_rounded, color: cs.onSurface),
                 ),
             ],
           ),
@@ -367,9 +358,7 @@ class _DaftarKelompokKontribusiViewState
           const SizedBox(height: 24),
           Row(
             children: [
-              Expanded(
-                child: Text('Kelompokmu', style: t.section),
-              ),
+              Expanded(child: Text('Kelompokmu', style: t.section)),
               _RoleFilter(
                 value: _role,
                 onSelected: (role) => setState(() => _role = role),
@@ -427,10 +416,7 @@ class _HeroCard extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            cs.primary,
-            Color.lerp(cs.primary, cs.secondary, 0.85)!,
-          ],
+          colors: [cs.primary, Color.lerp(cs.primary, cs.secondary, 0.85)!],
         ),
       ),
       child: Column(
@@ -661,8 +647,8 @@ class _StatusPill extends StatelessWidget {
         Icons.warning_amber_rounded,
       ),
       _ when item.scores.isNotEmpty => (
-        CColors.success,
-        CColors.successContainer,
+        context.colors.success,
+        context.colors.successContainer,
         Colors.transparent,
         null,
       ),
@@ -709,10 +695,9 @@ class _RoleFilter extends StatelessWidget {
     return PopupMenuButton<String>(
       tooltip: 'Filter peran',
       position: PopupMenuPosition.under,
-      color: cs.surface,
-      onSelected: (key) => onSelected(
-        key == 'all' ? null : MemberRole.values.byName(key),
-      ),
+      color: cs.card,
+      onSelected: (key) =>
+          onSelected(key == 'all' ? null : MemberRole.values.byName(key)),
       itemBuilder: (_) => [
         const PopupMenuItem(value: 'all', child: Text('Semua peran')),
         for (final role in MemberRole.values)
@@ -736,11 +721,7 @@ class _RoleFilter extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 2),
-            Icon(
-              Icons.expand_more,
-              size: 18,
-              color: cs.onSurfaceVariant,
-            ),
+            Icon(Icons.expand_more, size: 18, color: cs.onSurfaceVariant),
           ],
         ),
       ),

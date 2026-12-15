@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'package:collab/models/group.dart';
 import 'package:collab/services/group_service.dart';
+import 'package:collab/utils/app_roles.dart';
 import 'package:collab/utils/theme_context.dart';
 import 'package:collab/utils/validators.dart';
 import 'package:collab/widgets/collab_ui.dart';
@@ -246,7 +247,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: cs.surfaceContainerLow,
+                  color: cs.inset,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
@@ -262,9 +263,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                       child: Text(
                         'Kamu otomatis menjadi ketua. Kode gabung anggota dan '
                         'kode dosen dibuat setelah kelompok disimpan.',
-                        style: t.label.copyWith(
-                          fontWeight: FontWeight.w500,
-                        ),
+                        style: t.label.copyWith(fontWeight: FontWeight.w500),
                       ),
                     ),
                   ],
@@ -278,7 +277,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
         child: Container(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: cs.surfaceContainerHigh)),
+            border: Border(top: BorderSide(color: cs.hairline)),
           ),
           child: LoadingButton(
             label: _editing ? 'Simpan perubahan' : 'Buat kelompok',
@@ -347,7 +346,7 @@ class _JoinGroupDialogState extends State<JoinGroupDialog> {
     // Kode dosen 8 karakter: kotak bertambah kalau user mengetik lebih dari 6.
     final boxes = code.length > 6 ? 8 : 6;
     return Dialog(
-      backgroundColor: cs.surface,
+      backgroundColor: cs.card,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -452,7 +451,7 @@ class _JoinGroupDialogState extends State<JoinGroupDialog> {
       child: Container(
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: active ? cs.surface : cs.surfaceContainerLow,
+          color: active ? cs.card : cs.inset,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: active ? cs.primary : cs.surfaceContainerHigh,
@@ -460,10 +459,7 @@ class _JoinGroupDialogState extends State<JoinGroupDialog> {
           ),
         ),
         child: i < code.length
-            ? Text(
-                code[i],
-                style: t.stat.copyWith(color: cs.primary),
-              )
+            ? Text(code[i], style: t.stat.copyWith(color: cs.primary))
             : active
             ? Container(width: 2, height: 24, color: cs.primary)
             : null,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:collab/utils/theme_context.dart';
 
 import 'package:collab/models/group.dart';
 import 'package:collab/screens/meeting_detail_screen.dart';
@@ -7,7 +8,6 @@ import 'package:collab/screens/scan_qr_screen.dart';
 import 'package:collab/services/meeting_service.dart';
 import 'package:collab/services/supabase_service.dart';
 import 'package:collab/utils/dates.dart';
-import 'package:collab/utils/theme.dart';
 import 'package:collab/utils/validators.dart';
 import 'package:collab/widgets/collab_ui.dart';
 import 'package:collab/widgets/common_widgets.dart';
@@ -280,10 +280,10 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
                   ListTile(
                     contentPadding: const EdgeInsets.only(left: 16, right: 4),
                     leading: const IconBadge(Icons.today_outlined),
-                    title: Text(m.title, style: CText.rowTitle),
+                    title: Text(m.title, style: context.text.rowTitle),
                     subtitle: Text(
                       formatLongDate(m.startsAt),
-                      style: CText.meta,
+                      style: context.text.meta,
                     ),
                     trailing: _menuFor(m, now),
                   ),
@@ -316,14 +316,16 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       leading: IconBadge(
         present ? Icons.check : Icons.cancel_outlined,
-        color: present ? CColors.icon : ItsColors.inkMuted,
+        color: present
+            ? context.colors.onSurfaceVariant
+            : context.colors.onSurfaceVariant,
       ),
-      title: Text(m.title, style: CText.rowTitle),
+      title: Text(m.title, style: context.text.rowTitle),
       subtitle: Text(
         widget.group.myRole.isStudent
             ? '$date, ${present ? 'Hadir' : 'Tidak Hadir'}, $count/$students hadir'
             : '$date, $count/$students hadir',
-        style: CText.meta,
+        style: context.text.meta,
       ),
       onTap: () => _openDetail(m, attended),
     );
@@ -369,8 +371,11 @@ class _NextMeetingCard extends StatelessWidget {
         ListTile(
           contentPadding: EdgeInsets.fromLTRB(16, 4, menu == null ? 16 : 4, 4),
           leading: const IconBadge(Icons.groups_outlined),
-          title: Text(meeting.title, style: CText.rowTitle),
-          subtitle: Text(formatLongDate(meeting.startsAt), style: CText.meta),
+          title: Text(meeting.title, style: context.text.rowTitle),
+          subtitle: Text(
+            formatLongDate(meeting.startsAt),
+            style: context.text.meta,
+          ),
           trailing: menu,
         ),
         Padding(
@@ -392,7 +397,7 @@ class _NextMeetingCard extends StatelessWidget {
                     ? '$attendees dari $students anggota sudah absen'
                     : 'Dapat dimulai pada pukul ${formatTime(opensAt).replaceAll(':', '.')}',
                 textAlign: TextAlign.center,
-                style: CText.label,
+                style: context.text.label,
               ),
             ],
           ),
@@ -562,7 +567,7 @@ class _PickerField extends StatelessWidget {
       child: InputDecorator(
         decoration: InputDecoration(
           labelText: label,
-          suffixIcon: Icon(icon, color: ItsColors.inkMuted),
+          suffixIcon: Icon(icon, color: context.colors.onSurfaceVariant),
         ),
         child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),

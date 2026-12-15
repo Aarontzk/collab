@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:collab/utils/app_roles.dart';
+import 'package:collab/utils/theme_context.dart';
 
 import 'package:collab/models/group.dart';
 import 'package:collab/services/peer_review_service.dart';
@@ -261,7 +263,7 @@ Future<ReviewResult?> showRateMemberSheet(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: Colors.white,
+    backgroundColor: context.colors.card,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
@@ -357,13 +359,15 @@ class _RateMemberSheetState extends State<RateMemberSheet> {
                     children: [
                       Text(
                         'Nilai ${widget.member.fullName}',
-                        style: CText.stat.copyWith(fontWeight: FontWeight.w700),
+                        style: context.text.stat.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                       Text(
                         'Review minggu ke-${widget.weekNumber} · anonim',
-                        style: CText.meta,
+                        style: context.text.meta,
                       ),
                     ],
                   ),
@@ -390,7 +394,7 @@ class _RateMemberSheetState extends State<RateMemberSheet> {
                               : Icons.star_border_rounded,
                           color: filled
                               ? ItsColors.yellow
-                              : Colors.grey.shade400,
+                              : context.colors.outlineVariant,
                         ),
                       );
                     }),
@@ -400,22 +404,24 @@ class _RateMemberSheetState extends State<RateMemberSheet> {
                     _rating == 0
                         ? 'Ketuk bintang untuk menilai'
                         : _ratingLabels[_rating]!,
-                    style: CText.body.copyWith(
+                    style: context.text.body.copyWith(
                       fontWeight: FontWeight.w600,
-                      color: _rating == 0 ? ItsColors.inkMuted : ItsColors.blue,
+                      color: _rating == 0
+                          ? context.colors.onSurfaceVariant
+                          : context.colors.primary,
                     ),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 20),
-            const Text(
+            Text(
               'Yang menonjol (opsional)',
               style: TextStyle(
                 fontFamily: AppFonts.text,
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
-                color: ItsColors.ink,
+                color: context.colors.onSurface,
               ),
             ),
             const SizedBox(height: 10),
@@ -428,16 +434,18 @@ class _RateMemberSheetState extends State<RateMemberSheet> {
                   label: Text(label),
                   selected: selected,
                   showCheckmark: true,
-                  selectedColor: ItsColors.skyContainer,
-                  backgroundColor: Colors.white,
+                  selectedColor: context.colors.secondaryContainer,
+                  backgroundColor: context.colors.card,
                   side: BorderSide(
                     color: selected
-                        ? ItsColors.skyContainer
-                        : Colors.grey.shade400,
+                        ? context.colors.secondaryContainer
+                        : context.colors.outlineVariant,
                   ),
                   shape: const StadiumBorder(),
                   labelStyle: TextStyle(
-                    color: selected ? ItsColors.onSkyContainer : Colors.black87,
+                    color: selected
+                        ? context.colors.onSecondaryContainer
+                        : context.colors.onSurface,
                     fontWeight: FontWeight.w500,
                   ),
                   onSelected: (v) => setState(() {
@@ -506,13 +514,15 @@ class _DeadlineChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
-        color: ItsColors.yellowContainer,
+        color: context.colors.tertiaryContainer,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
         label,
         maxLines: 1,
-        style: CText.label.copyWith(color: ItsColors.onYellowContainer),
+        style: context.text.label.copyWith(
+          color: context.colors.onTertiaryContainer,
+        ),
       ),
     );
   }
@@ -564,12 +574,12 @@ class _MemberRatingTile extends StatelessWidget {
       leading: MemberAvatar(name: member.fullName, avatarUrl: member.avatarUrl),
       title: Text(
         member.fullName,
-        style: CText.rowTitle,
+        style: context.text.rowTitle,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
       subtitle: score == null
-          ? Text('Belum dinilai', style: CText.meta)
+          ? Text('Belum dinilai', style: context.text.meta)
           : Padding(
               padding: const EdgeInsets.only(top: 2),
               child: _StarRow(score: score, size: 20),
@@ -578,8 +588,8 @@ class _MemberRatingTile extends StatelessWidget {
           ? FilledButton(
               onPressed: onRate,
               style: FilledButton.styleFrom(
-                backgroundColor: ItsColors.skyContainer,
-                foregroundColor: ItsColors.onSkyContainer,
+                backgroundColor: context.colors.secondaryContainer,
+                foregroundColor: context.colors.onSecondaryContainer,
                 minimumSize: const Size(0, 36),
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 textStyle: const TextStyle(
@@ -593,10 +603,10 @@ class _MemberRatingTile extends StatelessWidget {
           : TextButton(
               onPressed: onRate,
               style: TextButton.styleFrom(
-                foregroundColor: ItsColors.inkMuted,
+                foregroundColor: context.colors.onSurfaceVariant,
                 minimumSize: const Size(0, 36),
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                backgroundColor: CColors.neutralChip,
+                backgroundColor: context.colors.surfaceContainerHigh,
                 shape: const StadiumBorder(),
                 textStyle: const TextStyle(
                   fontFamily: AppFonts.text,
@@ -632,7 +642,7 @@ class _StarRow extends StatelessWidget {
         (i) => Icon(
           i < score ? Icons.star_rounded : Icons.star_border_rounded,
           size: size,
-          color: i < score ? ItsColors.yellow : Colors.grey.shade400,
+          color: i < score ? ItsColors.yellow : context.colors.outlineVariant,
         ),
       ),
     );
@@ -653,9 +663,9 @@ class _FeedbackCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: CColors.carousel,
+        color: context.colors.inset,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: ItsColors.border),
+        border: Border.all(color: context.colors.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -664,12 +674,12 @@ class _FeedbackCard extends StatelessWidget {
             children: [
               _StarRow(score: item.score, size: 20),
               const Spacer(),
-              Text('Anonim', style: CText.meta),
+              Text('Anonim', style: context.text.meta),
             ],
           ),
           if (comment != null && comment.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text(comment, style: CText.body),
+            Text(comment, style: context.text.body),
           ],
         ],
       ),

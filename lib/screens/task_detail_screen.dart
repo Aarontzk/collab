@@ -5,6 +5,8 @@ import 'dart:io' show File;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:collab/utils/app_roles.dart';
+import 'package:collab/utils/theme_context.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -18,18 +20,13 @@ import 'package:collab/utils/theme.dart';
 import 'package:collab/widgets/common_widgets.dart';
 import 'package:collab/widgets/task_dialogs.dart';
 
-const _errorRed = Color(0xFFB3261E);
-const _errorContainer = Color(0xFFF9DEDC);
-const _fieldFill = Color(0xFFF7F8FC);
-const _outline = Color(0xFFC4C6D0);
-
 /// Batas bucket "evidences" di schema.sql: 10 MB per file.
 const _maxFileBytes = 10 * 1024 * 1024;
 
 TextStyle _text(
   double size,
   FontWeight weight, {
-  Color color = ItsColors.ink,
+  Color? color, // null = ikut warna teks tema
   double? height,
   double? letterSpacing,
 }) => TextStyle(
@@ -503,7 +500,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
         style: _text(
           22,
           FontWeight.w800,
-          color: ItsColors.blue,
+          color: context.colors.primary,
           letterSpacing: -0.44,
         ),
       ),
@@ -512,13 +509,13 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
           IconButton(
             tooltip: 'Ubah tugas',
             icon: const Icon(Icons.edit, size: 22),
-            color: ItsColors.inkMuted,
+            color: context.colors.onSurfaceVariant,
             onPressed: _busy ? null : () => _guard(_edit),
           ),
           IconButton(
             tooltip: 'Hapus tugas',
             icon: const Icon(Icons.delete_outline, size: 22),
-            color: _errorRed,
+            color: context.colors.error,
             onPressed: _busy ? null : () => _guard(_delete),
           ),
         ],
@@ -539,8 +536,8 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
           children: [
             _Pill(
               _status.label,
-              background: _status.chipColor,
-              foreground: ItsColors.ink,
+              background: _status.chipColor(context.colors),
+              foreground: context.colors.onSurface,
             ),
             _WeightBadge(weight: _task.weight, label: _task.weightLabel),
           ],
@@ -564,14 +561,14 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 style: _text(
                   13,
                   FontWeight.w400,
-                  color: ItsColors.inkMuted,
+                  color: context.colors.onSurfaceVariant,
                   height: 19 / 13,
                 ),
               ),
             ],
           ],
         ),
-        const Divider(height: 1, color: ItsColors.border),
+        Divider(height: 1, color: context.colors.hairline),
         Column(
           children: [
             Row(
@@ -599,10 +596,10 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
           width: 36,
           height: 36,
           decoration: BoxDecoration(
-            color: const Color(0xFFF4F6FB),
+            color: context.colors.inset,
             borderRadius: BorderRadius.circular(12),
           ),
-          child: const Icon(Icons.event, size: 18, color: ItsColors.blue),
+          child: Icon(Icons.event, size: 18, color: context.colors.primary),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -622,18 +619,18 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
   /// biru "Selesai" kalau tugas sudah disetujui.
   Widget _deadlineBadge(DateTime deadline) {
     if (_status == TaskDetailStatus.approved) {
-      return const _Pill(
+      return _Pill(
         'Selesai',
-        background: ItsColors.blueContainer,
-        foreground: ItsColors.blue,
+        background: context.colors.primaryContainer,
+        foreground: context.colors.primary,
       );
     }
     final left = deadline.difference(DateTime.now());
     if (left.isNegative) {
-      return const _Pill(
+      return _Pill(
         'Terlambat',
-        background: _errorContainer,
-        foreground: _errorRed,
+        background: context.colors.errorContainer,
+        foreground: context.colors.error,
       );
     }
     final label = left.inHours < 24
@@ -642,8 +639,12 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     final urgent = left.inHours < 48;
     return _Pill(
       label,
-      background: urgent ? _errorContainer : ItsColors.yellowContainer,
-      foreground: urgent ? _errorRed : ItsColors.onYellowContainer,
+      background: urgent
+          ? context.colors.errorContainer
+          : context.colors.tertiaryContainer,
+      foreground: urgent
+          ? context.colors.error
+          : context.colors.onTertiaryContainer,
     );
   }
 
@@ -655,16 +656,16 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
 
     final Widget trailing;
     if (locked) {
-      trailing = const _Pill(
+      trailing = _Pill(
         'Terkunci',
-        background: ItsColors.surfaceContainer,
-        foreground: ItsColors.inkMuted,
+        background: context.colors.chip,
+        foreground: context.colors.onSurfaceVariant,
       );
     } else {
       trailing = _Pill(
         evidences.isEmpty ? 'Belum ada' : '${evidences.length} lampiran',
-        background: ItsColors.surfaceContainer,
-        foreground: ItsColors.inkMuted,
+        background: context.colors.chip,
+        foreground: context.colors.onSurfaceVariant,
       );
     }
 
@@ -740,16 +741,16 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     final Color countFg;
     if (rejected) {
       countLabel = 'Perlu revisi';
-      countBg = _errorContainer;
-      countFg = _errorRed;
+      countBg = context.colors.errorContainer;
+      countFg = context.colors.error;
     } else if (started) {
       countLabel = '${_task.approvedCount} / ${_task.requiredApprovals} setuju';
-      countBg = ItsColors.skyContainer;
-      countFg = ItsColors.onSkyContainer;
+      countBg = context.colors.secondaryContainer;
+      countFg = context.colors.onSecondaryContainer;
     } else {
       countLabel = 'Belum diajukan';
-      countBg = ItsColors.surfaceContainer;
-      countFg = ItsColors.inkMuted;
+      countBg = context.colors.chip;
+      countFg = context.colors.onSurfaceVariant;
     }
 
     return _Card(
@@ -757,8 +758,10 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       children: [
         _CardHeader(
           icon: rejected ? Icons.cancel : Icons.check_circle,
-          iconBackground: rejected ? _errorContainer : ItsColors.blueContainer,
-          iconColor: rejected ? _errorRed : ItsColors.blue,
+          iconBackground: rejected
+              ? context.colors.errorContainer
+              : context.colors.primaryContainer,
+          iconColor: rejected ? context.colors.error : context.colors.primary,
           title: 'Validasi',
           trailing: _Pill(countLabel, background: countBg, foreground: countFg),
         ),
@@ -824,16 +827,20 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
         child: Text(
           'Tugas selesai · dihitung ke skor kontribusi',
           textAlign: TextAlign.center,
-          style: _text(12, FontWeight.w500, color: ItsColors.inkMuted),
+          style: _text(
+            12,
+            FontWeight.w500,
+            color: context.colors.onSurfaceVariant,
+          ),
         ),
       ),
     };
 
     if (actions == null) return const SizedBox.shrink();
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: ItsColors.border)),
+      decoration: BoxDecoration(
+        color: context.colors.card,
+        border: Border(top: BorderSide(color: context.colors.hairline)),
       ),
       child: SafeArea(
         top: false,
@@ -870,7 +877,7 @@ class _Card extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.colors.card,
         borderRadius: BorderRadius.circular(28),
         boxShadow: const [
           BoxShadow(
@@ -898,15 +905,15 @@ class _CardHeader extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.trailing,
-    this.iconBackground = ItsColors.blueContainer,
-    this.iconColor = ItsColors.blue,
+    this.iconBackground,
+    this.iconColor,
   });
 
   final IconData icon;
   final String title;
   final Widget trailing;
-  final Color iconBackground;
-  final Color iconColor;
+  final Color? iconBackground;
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -955,7 +962,7 @@ class _WeightBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: ItsColors.blueContainer,
+        color: context.colors.primaryContainer,
         borderRadius: BorderRadius.circular(1000),
       ),
       child: Row(
@@ -970,7 +977,7 @@ class _WeightBadge extends StatelessWidget {
                   width: 3.5,
                   height: heights[i],
                   decoration: BoxDecoration(
-                    color: ItsColors.blue.withValues(
+                    color: context.colors.primary.withValues(
                       alpha: i < weight ? 1 : 0.25,
                     ),
                     borderRadius: BorderRadius.circular(4),
@@ -980,7 +987,10 @@ class _WeightBadge extends StatelessWidget {
             ],
           ),
           const SizedBox(width: 6),
-          Text(label, style: _text(11, FontWeight.w700, color: ItsColors.blue)),
+          Text(
+            label,
+            style: _text(11, FontWeight.w700, color: context.colors.primary),
+          ),
         ],
       ),
     );
@@ -1003,13 +1013,13 @@ class _InitialAvatar extends StatelessWidget {
       width: 36,
       height: 36,
       alignment: Alignment.center,
-      decoration: const BoxDecoration(
-        color: ItsColors.blueContainer,
+      decoration: BoxDecoration(
+        color: context.colors.primaryContainer,
         shape: BoxShape.circle,
       ),
       child: Text(
         initials.toUpperCase(),
-        style: _text(13, FontWeight.w700, color: ItsColors.blue),
+        style: _text(13, FontWeight.w700, color: context.colors.primary),
       ),
     );
   }
@@ -1029,7 +1039,11 @@ class _LabeledValue extends StatelessWidget {
       children: [
         Text(
           label,
-          style: _text(11, FontWeight.w600, color: ItsColors.inkMuted),
+          style: _text(
+            11,
+            FontWeight.w600,
+            color: context.colors.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 2),
         Text(
@@ -1054,12 +1068,16 @@ class _InfoTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: _fieldFill,
+        color: context.colors.inset,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
-          const Icon(Icons.info_outline, size: 18, color: ItsColors.inkMuted),
+          Icon(
+            Icons.info_outline,
+            size: 18,
+            color: context.colors.onSurfaceVariant,
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -1067,7 +1085,7 @@ class _InfoTile extends StatelessWidget {
               style: _text(
                 12,
                 FontWeight.w400,
-                color: ItsColors.inkMuted,
+                color: context.colors.onSurfaceVariant,
                 height: 17 / 12,
               ),
             ),
@@ -1094,15 +1112,16 @@ class _SourceButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = (filled ? ItsColors.onSkyContainer : ItsColors.blue)
-        .withValues(alpha: onTap == null ? 0.4 : 1);
+    final foreground =
+        (filled ? context.colors.onSecondaryContainer : context.colors.primary)
+            .withValues(alpha: onTap == null ? 0.4 : 1);
     return Material(
-      color: filled ? ItsColors.skyContainer : _fieldFill,
+      color: filled ? context.colors.secondaryContainer : context.colors.inset,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
         side: filled
             ? BorderSide.none
-            : const BorderSide(color: Color(0xFFD5D9E4)),
+            : BorderSide(color: context.colors.outlineVariant),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -1148,10 +1167,10 @@ class _EvidenceTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final isLink = item.kind == EvidenceKind.link;
     return Material(
-      color: _fieldFill,
+      color: context.colors.inset,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: ItsColors.border),
+        side: BorderSide(color: context.colors.hairline),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -1164,13 +1183,13 @@ class _EvidenceTile extends StatelessWidget {
             child: Row(
               children: [
                 if (isLink)
-                  const Icon(Icons.link, size: 20, color: ItsColors.blue)
+                  Icon(Icons.link, size: 20, color: context.colors.primary)
                 else
                   Container(
                     width: 34,
                     height: 34,
                     decoration: BoxDecoration(
-                      color: ItsColors.blueContainer,
+                      color: context.colors.primaryContainer,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(
@@ -1178,7 +1197,7 @@ class _EvidenceTile extends StatelessWidget {
                           ? Icons.image
                           : Icons.insert_drive_file,
                       size: 18,
-                      color: ItsColors.blue,
+                      color: context.colors.primary,
                     ),
                   ),
                 const SizedBox(width: 12),
@@ -1193,7 +1212,9 @@ class _EvidenceTile extends StatelessWidget {
                         style: _text(
                           13,
                           FontWeight.w600,
-                          color: isLink ? ItsColors.blue : ItsColors.ink,
+                          color: isLink
+                              ? context.colors.primary
+                              : context.colors.onSurface,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -1204,7 +1225,7 @@ class _EvidenceTile extends StatelessWidget {
                         style: _text(
                           11,
                           FontWeight.w500,
-                          color: ItsColors.inkMuted,
+                          color: context.colors.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -1215,7 +1236,7 @@ class _EvidenceTile extends StatelessWidget {
                     tooltip: 'Hapus bukti',
                     onPressed: onRemove,
                     icon: const Icon(Icons.close, size: 18),
-                    color: ItsColors.ink,
+                    color: context.colors.onSurface,
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints.tightFor(
                       width: 40,
@@ -1226,7 +1247,7 @@ class _EvidenceTile extends StatelessWidget {
                   Icon(
                     isLink ? Icons.open_in_new : Icons.visibility_outlined,
                     size: 18,
-                    color: ItsColors.inkMuted,
+                    color: context.colors.onSurfaceVariant,
                   ),
               ],
             ),
@@ -1249,16 +1270,20 @@ class _NoteField extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.colors.card,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: ItsColors.border),
+        border: Border.all(color: context.colors.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'Catatan pekerjaan (opsional)',
-            style: _text(11, FontWeight.w600, color: ItsColors.inkMuted),
+            style: _text(
+              11,
+              FontWeight.w600,
+              color: context.colors.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 3),
           TextField(
@@ -1268,7 +1293,7 @@ class _NoteField extends StatelessWidget {
             maxLength: 500,
             textCapitalization: TextCapitalization.sentences,
             style: _text(12, FontWeight.w400),
-            cursorColor: ItsColors.blue,
+            cursorColor: context.colors.primary,
             buildCounter: (
               _, {
               required currentLength,
@@ -1277,7 +1302,7 @@ class _NoteField extends StatelessWidget {
             }) => null,
             decoration: bareFieldDecoration.copyWith(
               hintText: 'Tulis catatan singkat tentang pekerjaanmu',
-              hintStyle: _text(12, FontWeight.w400, color: _outline),
+              hintStyle: _text(12, FontWeight.w400, color: context.colors.hint),
             ),
           ),
         ],
@@ -1297,16 +1322,20 @@ class _NoteBox extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.colors.card,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: ItsColors.border),
+        border: Border.all(color: context.colors.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'Catatan pekerjaan',
-            style: _text(11, FontWeight.w600, color: ItsColors.inkMuted),
+            style: _text(
+              11,
+              FontWeight.w600,
+              color: context.colors.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 3),
           Text(note, style: _text(12, FontWeight.w400)),
@@ -1329,9 +1358,13 @@ class _ValidatorTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: ok ? _fieldFill : const Color(0xFFFDF2F2),
+        color: ok
+            ? context.colors.inset
+            : context.colors.errorContainer.withValues(alpha: 0.35),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: ok ? ItsColors.border : _errorContainer),
+        border: Border.all(
+          color: ok ? context.colors.hairline : context.colors.errorContainer,
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1339,7 +1372,7 @@ class _ValidatorTile extends StatelessWidget {
           Icon(
             ok ? Icons.check_circle : Icons.cancel,
             size: 20,
-            color: ok ? ItsColors.blue : _errorRed,
+            color: ok ? context.colors.primary : context.colors.error,
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1363,7 +1396,9 @@ class _ValidatorTile extends StatelessWidget {
                       style: _text(
                         11,
                         FontWeight.w700,
-                        color: ok ? ItsColors.blue : _errorRed,
+                        color: ok
+                            ? context.colors.primary
+                            : context.colors.error,
                       ),
                     ),
                   ],
@@ -1375,7 +1410,9 @@ class _ValidatorTile extends StatelessWidget {
                     style: _text(
                       12,
                       FontWeight.w400,
-                      color: ok ? ItsColors.inkMuted : const Color(0xFF601410),
+                      color: ok
+                          ? context.colors.onSurfaceVariant
+                          : context.colors.onSurface,
                       height: 17 / 12,
                     ),
                   ),

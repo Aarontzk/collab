@@ -295,10 +295,11 @@ class _ChartRow extends StatelessWidget {
                                 height: barHeight,
                                 decoration: BoxDecoration(
                                   color: ContributionBarChart.partColors[i],
-                                  border: i == values.length - 1 ||
+                                  border:
+                                      i == values.length - 1 ||
                                           values
-                                                  .skip(i + 1)
-                                                  .every((v) => v <= 0.001)
+                                              .skip(i + 1)
+                                              .every((v) => v <= 0.001)
                                       ? null
                                       : Border(
                                           right: BorderSide(

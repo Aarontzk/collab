@@ -1,23 +1,28 @@
 // Dibuat oleh Gregorius Cahya Khrisna Setiaputra - 5026241122
 
-import 'package:collab/utils/theme.dart';
 import 'package:flutter/material.dart';
 
 /// Status tugas untuk screen Detail Tugas. Nilainya sama dengan enum
 /// `task_status` di supabase/schema.sql.
 enum TaskDetailStatus {
-  todo('Belum mulai', Color(0xFFEFF0F7)),
-  inProgress('Dikerjakan', ItsColors.skyContainer),
-  submitted('Menunggu validasi', ItsColors.yellowContainer),
-  approved('Disetujui', ItsColors.blueContainer),
-  rejected('Ditolak', Color(0xFFF9DEDC));
+  todo('Belum mulai'),
+  inProgress('Dikerjakan'),
+  submitted('Menunggu validasi'),
+  approved('Disetujui'),
+  rejected('Ditolak');
 
-  const TaskDetailStatus(this.label, this.chipColor);
+  const TaskDetailStatus(this.label);
 
   final String label;
 
-  /// Warna latar chip status (Figma: Kontri/Status chip).
-  final Color chipColor;
+  /// Warna latar chip status (Figma: Kontri/Status chip), ikut tema.
+  Color chipColor(ColorScheme cs) => switch (this) {
+    todo => cs.surfaceContainerHigh,
+    inProgress => cs.secondaryContainer,
+    submitted => cs.tertiaryContainer,
+    approved => cs.primaryContainer,
+    rejected => cs.errorContainer,
+  };
 }
 
 /// Jenis bukti kerja. Sama dengan enum `evidence_type` di schema.sql.

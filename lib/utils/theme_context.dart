@@ -13,9 +13,7 @@ extension ThemeContext on BuildContext {
 /// Pemetaan gaya CText lama ke peran textTheme M3.
 /// Nama dibiarkan sama dengan CText agar mudah dipindah.
 class AppText {
-  AppText(ThemeData theme)
-    : _t = theme.textTheme,
-      _c = theme.colorScheme;
+  AppText(ThemeData theme) : _t = theme.textTheme, _c = theme.colorScheme;
 
   final TextTheme _t;
   final ColorScheme _c;

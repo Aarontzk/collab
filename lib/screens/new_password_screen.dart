@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:collab/utils/theme_context.dart';
 
-import 'package:collab/widgets/collab_ui.dart';
 import 'package:collab/services/auth_service.dart';
 import 'package:collab/utils/validators.dart';
 import 'package:collab/widgets/auth_page.dart';
@@ -61,7 +61,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
   Widget build(BuildContext context) {
     final toggle = IconButton(
       tooltip: _hide ? 'Tampilkan password' : 'Sembunyikan password',
-      icon: Text(_hide ? 'Lihat' : 'Tutup', style: CText.label),
+      icon: Text(_hide ? 'Lihat' : 'Tutup', style: context.text.label),
       onPressed: () => setState(() => _hide = !_hide),
     );
     return AuthPage(

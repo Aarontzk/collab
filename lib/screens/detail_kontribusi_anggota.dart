@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:collab/utils/app_roles.dart';
 
 import 'package:collab/models/contribution.dart';
 import 'package:collab/models/group.dart';
@@ -47,21 +48,22 @@ class DetailKontribusiAnggotaScreen extends StatelessWidget {
       return 100 / totals.memberCount;
     }
 
-    final taskRows = [
-      for (final task in tasks)
-        if (task.assigneeId == score.userId &&
-            (task.status == TaskStatus.approved ||
-                task.status == TaskStatus.rejected))
-          task,
-    ]..sort((a, b) {
-        final rankA = a.status == TaskStatus.approved ? 0 : 1;
-        final rankB = b.status == TaskStatus.approved ? 0 : 1;
-        if (rankA != rankB) return rankA - rankB;
-        final dateA = a.approvedAt ?? a.submittedAt;
-        final dateB = b.approvedAt ?? b.submittedAt;
-        if (dateA != null && dateB != null) return dateA.compareTo(dateB);
-        return a.title.compareTo(b.title);
-      });
+    final taskRows =
+        [
+          for (final task in tasks)
+            if (task.assigneeId == score.userId &&
+                (task.status == TaskStatus.approved ||
+                    task.status == TaskStatus.rejected))
+              task,
+        ]..sort((a, b) {
+          final rankA = a.status == TaskStatus.approved ? 0 : 1;
+          final rankB = b.status == TaskStatus.approved ? 0 : 1;
+          if (rankA != rankB) return rankA - rankB;
+          final dateA = a.approvedAt ?? a.submittedAt;
+          final dateB = b.approvedAt ?? b.submittedAt;
+          if (dateA != null && dateB != null) return dateA.compareTo(dateB);
+          return a.title.compareTo(b.title);
+        });
 
     return Scaffold(
       backgroundColor: cs.surface,
@@ -80,11 +82,7 @@ class DetailKontribusiAnggotaScreen extends StatelessWidget {
         children: [
           _MemberCard(member: member),
           const SizedBox(height: 16),
-          _ScoreCard(
-            score: score,
-            totals: totals,
-            maxScale: maxScale,
-          ),
+          _ScoreCard(score: score, totals: totals, maxScale: maxScale),
           const SizedBox(height: 16),
           _BreakdownCard(
             score: score,
@@ -114,7 +112,7 @@ class _MemberCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: cs.surfaceContainerHigh),
+        border: Border.all(color: cs.hairline),
       ),
       child: Row(
         children: [
@@ -177,7 +175,7 @@ class _ScoreCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: cs.surfaceContainerHigh),
+        border: Border.all(color: cs.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -239,11 +237,7 @@ class _ScoreCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.warning_amber_rounded,
-                  size: 17,
-                  color: cs.error,
-                ),
+                Icon(Icons.warning_amber_rounded, size: 17, color: cs.error),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
@@ -295,7 +289,7 @@ class _BreakdownCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: cs.surfaceContainerHigh),
+        border: Border.all(color: cs.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -311,7 +305,7 @@ class _BreakdownCard extends StatelessWidget {
             share: 'porsi ${percentText(taskShare)} × 60%',
             value: percentText(parts.tasks, decimals: 2),
           ),
-          Divider(height: 20, color: cs.surfaceContainerHigh),
+          Divider(height: 20, color: cs.hairline),
           _ComponentRow(
             icon: Icons.groups_rounded,
             title: 'Kehadiran (15%)',
@@ -321,7 +315,7 @@ class _BreakdownCard extends StatelessWidget {
             share: 'porsi ${percentText(attendanceShare)} × 15%',
             value: percentText(parts.attendance, decimals: 2),
           ),
-          Divider(height: 20, color: cs.surfaceContainerHigh),
+          Divider(height: 20, color: cs.hairline),
           _ComponentRow(
             icon: Icons.rate_review_outlined,
             title: 'Peer review (15%)',
@@ -331,7 +325,7 @@ class _BreakdownCard extends StatelessWidget {
             share: 'porsi ${percentText(reviewShare)} × 15%',
             value: percentText(parts.review, decimals: 2),
           ),
-          Divider(height: 20, color: cs.surfaceContainerHigh),
+          Divider(height: 20, color: cs.hairline),
           _ComponentRow(
             icon: Icons.check_circle_outline,
             title: 'Validasi (10%)',
@@ -341,7 +335,7 @@ class _BreakdownCard extends StatelessWidget {
             share: 'porsi ${percentText(validationShare)} × 10%',
             value: percentText(parts.validation, decimals: 2),
           ),
-          Divider(height: 20, color: cs.surfaceContainerHigh),
+          Divider(height: 20, color: cs.hairline),
           Row(
             children: [
               Expanded(
@@ -446,7 +440,7 @@ class _TasksCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: cs.surfaceContainerHigh),
+        border: Border.all(color: cs.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -468,7 +462,7 @@ class _TasksCard extends StatelessWidget {
             )
           else
             for (final task in tasks) _TaskRow(task: task),
-          Divider(height: 20, color: cs.surfaceContainerHigh),
+          Divider(height: 20, color: cs.hairline),
           Row(
             children: [
               Expanded(

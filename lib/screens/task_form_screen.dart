@@ -2,6 +2,8 @@
 // Figma: halaman "Rezzel" > "05 Tugas baru" (+ Skor kontribusi),
 // "05 · Pop-up deadline", "05 · Dropdown pilih PIC".
 import 'package:flutter/material.dart';
+import 'package:collab/utils/app_roles.dart';
+import 'package:collab/utils/theme_context.dart';
 
 import 'package:collab/utils/dates.dart';
 import 'package:collab/utils/theme.dart';
@@ -166,9 +168,9 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ItsColors.surfaceLow,
+      backgroundColor: context.colors.canvas,
       appBar: AppBar(
-        backgroundColor: ItsColors.surfaceLow,
+        backgroundColor: context.colors.canvas,
         title: Text(_isEdit ? 'Ubah tugas' : 'Tugas baru'),
       ),
       body: Form(
@@ -185,8 +187,11 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                   child: TextFormField(
                     controller: _title,
                     textInputAction: TextInputAction.next,
-                    style: _inputText,
-                    decoration: _inputDecoration('Contoh: Fitur absensi QR'),
+                    style: _inputText(context),
+                    decoration: _inputDecoration(
+                      context,
+                      'Contoh: Fitur absensi QR',
+                    ),
                     validator: (v) => Validators.requiredText(v, max: 150),
                   ),
                 ),
@@ -196,8 +201,11 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                     controller: _description,
                     minLines: 2,
                     maxLines: 5,
-                    style: _inputText,
-                    decoration: _inputDecoration('Jelaskan tugasnya singkat'),
+                    style: _inputText(context),
+                    decoration: _inputDecoration(
+                      context,
+                      'Jelaskan tugasnya singkat',
+                    ),
                     validator: (v) => Validators.optionalText(v, max: 2000),
                   ),
                 ),
@@ -262,28 +270,28 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
 
 // ---------- Potongan UI ----------
 
-const _inputText = TextStyle(
+TextStyle _inputText(BuildContext context) => TextStyle(
   fontFamily: AppFonts.text,
   fontSize: 15,
   fontWeight: FontWeight.w500,
-  color: ItsColors.ink,
+  color: context.colors.onSurface,
 );
 
-InputDecoration _inputDecoration(String hint) {
+InputDecoration _inputDecoration(BuildContext context, String hint) {
   OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
     borderRadius: BorderRadius.circular(AppShape.large),
     borderSide: BorderSide(color: c, width: w),
   );
   return InputDecoration(
     hintText: hint,
-    hintStyle: _inputText.copyWith(color: CColors.outline),
+    hintStyle: _inputText(context).copyWith(color: context.colors.hint),
     isDense: true,
     contentPadding: const EdgeInsets.all(14),
     filled: true,
-    fillColor: Colors.white,
-    border: border(ItsColors.border),
-    enabledBorder: border(ItsColors.border),
-    focusedBorder: border(ItsColors.blue, 2),
+    fillColor: context.colors.card,
+    border: border(context.colors.hairline),
+    enabledBorder: border(context.colors.hairline),
+    focusedBorder: border(context.colors.primary, 2),
   );
 }
 
@@ -316,20 +324,21 @@ class _FormCard extends StatelessWidget {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: ItsColors.blueContainer,
+                  color: context.colors.primaryContainer,
                   borderRadius: BorderRadius.circular(AppShape.medium),
                 ),
-                child: Icon(icon, size: 18, color: ItsColors.onBlueContainer),
+                child: Icon(
+                  icon,
+                  size: 18,
+                  color: context.colors.onPrimaryContainer,
+                ),
               ),
               const SizedBox(width: 10),
-              Expanded(child: Text(title, style: CText.cardTitle)),
+              Expanded(child: Text(title, style: context.text.cardTitle)),
               if (action != null) action!,
             ],
           ),
-          for (final child in children) ...[
-            const SizedBox(height: 10),
-            child,
-          ],
+          for (final child in children) ...[const SizedBox(height: 10), child],
         ],
       ),
     );
@@ -347,7 +356,7 @@ class _Field extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(label, style: CText.label),
+        Text(label, style: context.text.label),
         const SizedBox(height: 6),
         child,
       ],
@@ -373,7 +382,7 @@ class _PicPicker extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) => MenuAnchor(
         style: MenuStyle(
-          backgroundColor: const WidgetStatePropertyAll(Colors.white),
+          backgroundColor: WidgetStatePropertyAll(context.colors.card),
           surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
           elevation: const WidgetStatePropertyAll(8),
           shadowColor: const WidgetStatePropertyAll(Color(0x2E1A264D)),
@@ -399,33 +408,38 @@ class _PicPicker extends StatelessWidget {
           active: controller.isOpen,
           onTap: members.isEmpty
               ? null
-              : () => controller.isOpen ? controller.close() : controller.open(),
+              : () =>
+                    controller.isOpen ? controller.close() : controller.open(),
           leading: Container(
             width: 40,
             height: 40,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              color: ItsColors.blue,
+            decoration: BoxDecoration(
+              color: context.colors.primary,
               shape: BoxShape.circle,
             ),
             child: pic == null
-                ? const Icon(Icons.person_add_alt, size: 20, color: Colors.white)
+                ? Icon(
+                    Icons.person_add_alt,
+                    size: 20,
+                    color: context.colors.onPrimary,
+                  )
                 : Text(
                     _initials(pic.fullName),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: AppFonts.text,
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: Colors.white,
+                      color: context.colors.onPrimary,
                     ),
                   ),
           ),
           label: 'PIC',
           value: pic?.fullName ?? 'Pilih anggota',
-          trailing: const Icon(
+          trailing: Icon(
             Icons.arrow_drop_down,
             size: 24,
-            color: ItsColors.inkMuted,
+            color: context.colors.onSurfaceVariant,
           ),
         ),
       ),
@@ -457,14 +471,14 @@ class _PicMenuItem extends StatelessWidget {
     return MenuItemButton(
       onPressed: onTap,
       style: MenuItemButton.styleFrom(
-        backgroundColor: selected ? const Color(0xFFD6ECF8) : null,
+        backgroundColor: selected ? context.colors.secondaryContainer : null,
         minimumSize: const Size.fromHeight(56),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
-      leadingIcon: const Icon(
+      leadingIcon: Icon(
         Icons.person_outline,
         size: 24,
-        color: ItsColors.ink,
+        color: context.colors.onSurface,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -476,16 +490,18 @@ class _PicMenuItem extends StatelessWidget {
               fontFamily: AppFonts.component,
               fontSize: 16,
               letterSpacing: 0.5,
-              color: selected ? ItsColors.blue : const Color(0xFF1D1B20),
+              color: selected
+                  ? context.colors.primary
+                  : context.colors.onSurface,
             ),
           ),
           Text(
             '$role · ${member.activeTasks} tugas aktif',
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: AppFonts.component,
               fontSize: 14,
               letterSpacing: 0.25,
-              color: ItsColors.blue,
+              color: context.colors.primary,
             ),
           ),
         ],
@@ -506,9 +522,13 @@ class _DeadlineRow extends StatelessWidget {
     final d = deadline;
     return _RowShell(
       onTap: onTap,
-      leading: const SizedBox.square(
+      leading: SizedBox.square(
         dimension: 40,
-        child: Icon(Icons.event, size: 20, color: ItsColors.inkMuted),
+        child: Icon(
+          Icons.event,
+          size: 20,
+          color: context.colors.onSurfaceVariant,
+        ),
       ),
       label: 'Deadline',
       value: d == null
@@ -539,7 +559,9 @@ class _DueBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: late ? CColors.errorContainer : ItsColors.yellowContainer,
+        color: late
+            ? context.colors.errorContainer
+            : context.colors.tertiaryContainer,
         borderRadius: BorderRadius.circular(100),
       ),
       child: Text(
@@ -548,7 +570,9 @@ class _DueBadge extends StatelessWidget {
           fontFamily: AppFonts.text,
           fontSize: 11,
           fontWeight: FontWeight.w700,
-          color: late ? CColors.error : ItsColors.onYellowContainer,
+          color: late
+              ? context.colors.error
+              : context.colors.onTertiaryContainer,
         ),
       ),
     );
@@ -579,11 +603,11 @@ class _RowShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(AppShape.medium);
     return Material(
-      color: Colors.white,
+      color: context.colors.card,
       shape: RoundedRectangleBorder(
         borderRadius: radius,
         side: active
-            ? const BorderSide(color: ItsColors.blue, width: 2)
+            ? BorderSide(color: context.colors.primary, width: 2)
             : BorderSide.none,
       ),
       child: InkWell(
@@ -601,11 +625,11 @@ class _RowShell extends StatelessWidget {
                   children: [
                     Text(
                       label,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: AppFonts.text,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: ItsColors.inkMuted,
+                        color: context.colors.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -613,11 +637,11 @@ class _RowShell extends StatelessWidget {
                       value,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: AppFonts.text,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
-                        color: ItsColors.ink,
+                        color: context.colors.onSurface,
                       ),
                     ),
                   ],
@@ -645,7 +669,6 @@ class _WeightOption extends StatelessWidget {
   final VoidCallback onTap;
 
   static const _names = {1: 'Ringan', 2: 'Sedang', 3: 'Berat'};
-  static const _barOff = Color(0xFFD5D9E4);
 
   @override
   Widget build(BuildContext context) {
@@ -654,11 +677,11 @@ class _WeightOption extends StatelessWidget {
       selected: selected,
       button: true,
       child: Material(
-        color: selected ? ItsColors.blueContainer : Colors.white,
+        color: selected ? context.colors.primaryContainer : context.colors.card,
         shape: RoundedRectangleBorder(
           borderRadius: radius,
           side: BorderSide(
-            color: selected ? ItsColors.blue : ItsColors.border,
+            color: selected ? context.colors.primary : context.colors.hairline,
             width: selected ? 2 : 1,
           ),
         ),
@@ -679,7 +702,9 @@ class _WeightOption extends StatelessWidget {
                         width: 6,
                         height: 10.0 + i * 4,
                         decoration: BoxDecoration(
-                          color: i < weight ? ItsColors.blue : _barOff,
+                          color: i < weight
+                              ? context.colors.primary
+                              : context.colors.outlineVariant,
                           borderRadius: BorderRadius.circular(8),
                         ),
                       ),
@@ -693,17 +718,19 @@ class _WeightOption extends StatelessWidget {
                     fontFamily: AppFonts.text,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: selected ? ItsColors.blue : ItsColors.ink,
+                    color: selected
+                        ? context.colors.primary
+                        : context.colors.onSurface,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   '$weight poin',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: AppFonts.text,
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
-                    color: ItsColors.inkMuted,
+                    color: context.colors.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -723,11 +750,11 @@ class ScoreComposition extends StatelessWidget {
   final ScoreWeights weights;
   final bool long;
 
-  static const colors = [
-    ItsColors.blue,
-    Color(0xFF4F6FB8),
-    Color(0xFF8FB0E0),
-    ItsColors.skyContainer,
+  static List<Color> colorsOf(ColorScheme cs) => [
+    cs.primary,
+    const Color(0xFF4F6FB8),
+    const Color(0xFF8FB0E0),
+    cs.secondaryContainer,
   ];
 
   @override
@@ -738,11 +765,11 @@ class ScoreComposition extends StatelessWidget {
       ('Peer review', weights.review),
       ('Validasi', weights.validation),
     ];
-    const legend = TextStyle(
+    final legend = TextStyle(
       fontFamily: AppFonts.text,
       fontSize: 12,
       fontWeight: FontWeight.w500,
-      color: ItsColors.inkMuted,
+      color: context.colors.onSurfaceVariant,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -758,7 +785,7 @@ class ScoreComposition extends StatelessWidget {
                     flex: parts[i].$2,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: colors[i],
+                        color: colorsOf(context.colors)[i],
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),
@@ -774,7 +801,7 @@ class ScoreComposition extends StatelessWidget {
           children: [
             for (var i = 0; i < parts.length; i++)
               _LegendDot(
-                color: colors[i],
+                color: colorsOf(context.colors)[i],
                 size: long ? 10 : 8,
                 label: '${parts[i].$1} ${parts[i].$2}%',
                 style: legend,
@@ -828,8 +855,8 @@ class _TonalButton extends StatelessWidget {
     return FilledButton(
       onPressed: onPressed,
       style: FilledButton.styleFrom(
-        backgroundColor: ItsColors.skyContainer,
-        foregroundColor: ItsColors.onSkyContainer,
+        backgroundColor: context.colors.secondaryContainer,
+        foregroundColor: context.colors.onSecondaryContainer,
         minimumSize: const Size(64, 40),
         padding: const EdgeInsets.symmetric(horizontal: 16),
         shape: const StadiumBorder(),
@@ -848,9 +875,9 @@ class _BottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: ItsColors.border)),
+      decoration: BoxDecoration(
+        color: context.colors.card,
+        border: Border(top: BorderSide(color: context.colors.hairline)),
       ),
       child: SafeArea(
         top: false,
@@ -896,7 +923,8 @@ class _DeadlineSheetState extends State<_DeadlineSheet> {
   void initState() {
     super.initState();
     final now = DateTime.now();
-    final base = widget.initial?.toLocal() ??
+    final base =
+        widget.initial?.toLocal() ??
         DateTime(now.year, now.month, now.day, 23, 59);
     _date = DateTime(base.year, base.month, base.day);
     _hour = TextEditingController(text: _two(base.hour));
@@ -931,74 +959,75 @@ class _DeadlineSheetState extends State<_DeadlineSheet> {
     final now = DateTime.now();
     return SingleChildScrollView(
       child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SheetHeader(title: ''),
-        const SizedBox(height: 4),
-        Container(
-          decoration: BoxDecoration(
-            color: ItsColors.skyContainer,
-            borderRadius: BorderRadius.circular(AppShape.extraLarge),
-          ),
-          padding: const EdgeInsets.fromLTRB(12, 20, 12, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  'Pilih deadline',
-                  style: CText.label.copyWith(color: ItsColors.blue),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Theme(
-                data: Theme.of(context).copyWith(
-                  colorScheme: Theme.of(context).colorScheme.copyWith(
-                    surface: ItsColors.skyContainer,
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SheetHeader(title: ''),
+          const SizedBox(height: 4),
+          Container(
+            decoration: BoxDecoration(
+              color: context.colors.secondaryContainer,
+              borderRadius: BorderRadius.circular(AppShape.extraLarge),
+            ),
+            padding: const EdgeInsets.fromLTRB(12, 20, 12, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(
+                    'Pilih deadline',
+                    style: context.text.label.copyWith(
+                      color: context.colors.primary,
+                    ),
                   ),
                 ),
-                child: CalendarDatePicker(
-                  initialDate: _date,
-                  firstDate: _date.isBefore(DateTime(now.year - 1))
-                      ? _date
-                      : DateTime(now.year - 1),
-                  lastDate: DateTime(now.year + 2),
-                  onDateChanged: (d) => setState(() => _date = d),
+                const SizedBox(height: 8),
+                Theme(
+                  data: Theme.of(context).copyWith(
+                    colorScheme: Theme.of(context).colorScheme
+                        .copyWith(surface: context.colors.secondaryContainer),
+                  ),
+                  child: CalendarDatePicker(
+                    initialDate: _date,
+                    firstDate: _date.isBefore(DateTime(now.year - 1))
+                        ? _date
+                        : DateTime(now.year - 1),
+                    lastDate: DateTime(now.year + 2),
+                    onDateChanged: (d) => setState(() => _date = d),
+                  ),
                 ),
-              ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(child: _timeField('Jam', _hour)),
+              const SizedBox(width: 12),
+              Expanded(child: _timeField('Menit', _minute)),
             ],
           ),
-        ),
-        const SizedBox(height: 20),
-        Row(
-          children: [
-            Expanded(child: _timeField('Jam', _hour)),
-            const SizedBox(width: 12),
-            Expanded(child: _timeField('Menit', _minute)),
-          ],
-        ),
-        const SizedBox(height: 20),
-        SizedBox(
-          height: 48,
-          child: FilledButton(
-            style: FilledButton.styleFrom(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppShape.large),
+          const SizedBox(height: 20),
+          SizedBox(
+            height: 48,
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppShape.large),
+                ),
+              ),
+              onPressed: result == null
+                  ? null
+                  : () => Navigator.of(context).pop(result),
+              child: Text(
+                result == null
+                    ? 'Jam atau menit tidak valid'
+                    : 'Pakai ${formatDateTime(result)}',
               ),
             ),
-            onPressed: result == null
-                ? null
-                : () => Navigator.of(context).pop(result),
-            child: Text(
-              result == null
-                  ? 'Jam atau menit tidak valid'
-                  : 'Pakai ${formatDateTime(result)}',
-            ),
           ),
-        ),
-      ],
+        ],
       ),
     );
   }
@@ -1008,18 +1037,18 @@ class _DeadlineSheetState extends State<_DeadlineSheet> {
       controller: controller,
       keyboardType: TextInputType.number,
       maxLength: 2,
-      style: _inputText,
+      style: _inputText(context),
       onChanged: (_) => setState(() {}),
       decoration: InputDecoration(
         labelText: label,
         counterText: '',
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppShape.medium),
-          borderSide: const BorderSide(color: ItsColors.border),
+          borderSide: BorderSide(color: context.colors.hairline),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppShape.medium),
-          borderSide: const BorderSide(color: ItsColors.border),
+          borderSide: BorderSide(color: context.colors.hairline),
         ),
       ),
     );
@@ -1092,9 +1121,9 @@ class _ScoreWeightsScreenState extends State<ScoreWeightsScreen> {
     final weights = _current;
     final ok = weights.total == 100;
     return Scaffold(
-      backgroundColor: ItsColors.surfaceLow,
+      backgroundColor: context.colors.canvas,
       appBar: AppBar(
-        backgroundColor: ItsColors.surfaceLow,
+        backgroundColor: context.colors.canvas,
         title: const Text('Skor kontribusi'),
       ),
       body: ListView(
@@ -1103,19 +1132,19 @@ class _ScoreWeightsScreenState extends State<ScoreWeightsScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.colors.card,
               borderRadius: BorderRadius.circular(AppShape.large),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
+                Text(
                   'Pratinjau komposisi',
                   style: TextStyle(
                     fontFamily: AppFonts.text,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: ItsColors.ink,
+                    color: context.colors.onSurface,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -1135,7 +1164,9 @@ class _ScoreWeightsScreenState extends State<ScoreWeightsScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: ok ? ItsColors.blueContainer : CColors.errorContainer,
+              color: ok
+                  ? context.colors.primaryContainer
+                  : context.colors.errorContainer,
               borderRadius: BorderRadius.circular(AppShape.large),
             ),
             child: Row(
@@ -1143,19 +1174,21 @@ class _ScoreWeightsScreenState extends State<ScoreWeightsScreen> {
                 Icon(
                   ok ? Icons.check_circle : Icons.error_outline,
                   size: 20,
-                  color: ok ? ItsColors.onBlueContainer : CColors.error,
+                  color: ok
+                      ? context.colors.onPrimaryContainer
+                      : context.colors.error,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    ok
-                        ? 'Total 100%'
-                        : 'Total ${weights.total}% (harus 100%)',
+                    ok ? 'Total 100%' : 'Total ${weights.total}% (harus 100%)',
                     style: TextStyle(
                       fontFamily: AppFonts.text,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: ok ? ItsColors.onBlueContainer : CColors.error,
+                      color: ok
+                          ? context.colors.onPrimaryContainer
+                          : context.colors.error,
                     ),
                   ),
                 ),
@@ -1201,26 +1234,29 @@ class _ScoreWeightsScreenState extends State<ScoreWeightsScreen> {
       keyboardType: TextInputType.number,
       maxLength: 3,
       onChanged: (_) => setState(() {}),
-      style: const TextStyle(
+      style: TextStyle(
         fontFamily: AppFonts.text,
         fontSize: 16,
-        color: ItsColors.ink,
+        color: context.colors.onSurface,
       ),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: const TextStyle(
+        labelStyle: TextStyle(
           fontFamily: AppFonts.text,
           fontSize: 12,
-          color: ItsColors.inkMuted,
+          color: context.colors.onSurfaceVariant,
         ),
         floatingLabelBehavior: FloatingLabelBehavior.always,
         counterText: '',
         filled: true,
-        fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 16),
-        border: border(ItsColors.border),
-        enabledBorder: border(ItsColors.border),
-        focusedBorder: border(ItsColors.blue, 2),
+        fillColor: context.colors.card,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 15,
+          vertical: 16,
+        ),
+        border: border(context.colors.hairline),
+        enabledBorder: border(context.colors.hairline),
+        focusedBorder: border(context.colors.primary, 2),
       ),
     );
   }
