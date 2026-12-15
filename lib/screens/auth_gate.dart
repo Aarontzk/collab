@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:collab/screens/get_started_screen.dart';
 import 'package:collab/screens/groups_screen.dart';
 import 'package:collab/screens/new_password_screen.dart';
 import 'package:collab/services/auth_service.dart';
@@ -22,6 +23,9 @@ class _AuthGateState extends State<AuthGate> {
   late final StreamSubscription<AuthState> _sub;
   late Session? _session = _repo.currentSession;
   bool _recovering = false;
+
+  /// Sudah menekan "Mulai" di layar Get Started.
+  bool _started = false;
 
   @override
   void initState() {
@@ -47,12 +51,45 @@ class _AuthGateState extends State<AuthGate> {
 
   @override
   Widget build(BuildContext context) {
-    if (_session == null) return const LoginScreen();
+    if (_session == null) return _signedOut();
     if (_recovering) {
       return NewPasswordScreen(
         onDone: () => setState(() => _recovering = false),
       );
     }
     return const GroupsScreen();
+  }
+
+  /// Get Started dulu, lalu halaman masuk. Tombol kembali di halaman masuk
+  /// membawa ke Get Started lagi, bukan menutup app.
+  Widget _signedOut() {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 500),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: SlideTransition(
+          position: Tween(
+            begin: const Offset(0, 0.04),
+            end: Offset.zero,
+          ).animate(animation),
+          child: child,
+        ),
+      ),
+      child: _started
+          ? PopScope(
+              key: const ValueKey('login'),
+              canPop: false,
+              onPopInvokedWithResult: (didPop, _) {
+                if (!didPop) setState(() => _started = false);
+              },
+              child: const LoginScreen(),
+            )
+          : GetStartedScreen(
+              key: const ValueKey('get-started'),
+              onStart: () => setState(() => _started = true),
+            ),
+    );
   }
 }

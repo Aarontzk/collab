@@ -48,6 +48,7 @@ class SocialAuthButtons extends StatelessWidget {
               AppAssets.itsLogoWhite,
               width: 20,
               height: 20,
+              color: Theme.of(context).colorScheme.onPrimary,
               errorBuilder: (_, _, _) => const SizedBox.shrink(),
             ),
             label: '$verb dengan MyITS',
