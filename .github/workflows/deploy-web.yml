@@ -1,0 +1,59 @@
+# Build Collab versi web lalu deploy ke Vercel setiap ada push ke main.
+# Vercel tidak punya Flutter, jadi build-nya dikerjakan di GitHub Actions
+# dan Vercel cuma menerima hasil jadinya (build/web).
+#
+# Secret yang wajib ada di Settings > Secrets and variables > Actions:
+#   SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, GOOGLE_WEB_CLIENT_ID,
+#   VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID
+name: Deploy web ke Vercel
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Kalau ada dua push beruntun, deploy yang lama dibatalkan.
+concurrency:
+  group: deploy-web
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.9
+          cache: true
+
+      - name: Tulis env.json dari secret
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::error::Secret SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY belum diisi"
+            exit 1
+          fi
+          jq -n \
+            --arg url "$SUPABASE_URL" \
+            --arg key "$SUPABASE_PUBLISHABLE_KEY" \
+            --arg google "$GOOGLE_WEB_CLIENT_ID" \
+            '{SUPABASE_URL: $url, SUPABASE_PUBLISHABLE_KEY: $key, GOOGLE_WEB_CLIENT_ID: $google}' \
+            > env.json
+
+      - run: flutter pub get
+
+      - name: Build web
+        run: flutter build web --release --dart-define-from-file=env.json
+
+      - name: Deploy ke Vercel
+        run: npx --yes vercel@latest deploy build/web --prod --yes --token "${{ secrets.VERCEL_TOKEN }}"
